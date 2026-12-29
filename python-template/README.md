@@ -42,8 +42,8 @@ python -m src.main --help
 
 ```bash
 # Run linters
-black .
 ruff check .
+ruff format .
 isort .
 
 # Run tests
@@ -62,7 +62,7 @@ pre-commit run --all-files
 | [#1](../../issues/1) | ✅ Done | Secret scan — gitleaks + TruffleHog + detect-secrets (pre-commit + CI) |
 | [#2](../../issues/2) | ✅ Done | Dependency audit — Dependabot (pip + Actions, weekly) |
 | [#3](../../issues/3) | ⬜ Todo | Code quality pass — dead code, duplication, control flow |
-| [#4](../../issues/4) | ✅ Done | Tooling — Black, Ruff, isort, pre-commit, CI pipeline |
+| [#4](../../issues/4) | ✅ Done | Tooling — Ruff, isort, pre-commit, CI pipeline |
 | [#5](../../issues/5) | ⬜ Todo | Tests — add unit/integration test coverage |
 | [#6](../../issues/6) | ⬜ Todo | Documentation — fill in description + usage above |
 | [#7](../../issues/7) | ✅ Done | Branch protection — force-push blocked, required CI checks on main |

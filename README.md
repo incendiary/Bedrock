@@ -45,7 +45,7 @@ The script creates a private GitHub repo under your account, seeds it from the r
 | `LICENSE` | PolyForm Noncommercial 1.0.0; commercial use needs a paid licence (see the file) |
 | `pre-push-validation.sh` | Runs the steps in your `ci.yml` locally before you push; `bash pre-push-validation.sh --install-hook` installs it (chains any existing pre-push hook) |
 | `README.md` | Project README with roadmap table |
-| `pyproject.toml` | Python: Black, Ruff, isort, detect-secrets config |
+| `pyproject.toml` | Python: Ruff, isort, detect-secrets config |
 | `.editorconfig` | C#: Microsoft conventions + naming/compiler warnings |
 | `.clang-format` | C++: Google-based style, 100-char columns |
 | `.clang-tidy` | C++: Core Guidelines + modernize checks |
