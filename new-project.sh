@@ -165,9 +165,7 @@ if [ -t 0 ]; then
     echo
 fi
 if [[ $INSTALL_HOOK =~ ^[Yy]$ ]]; then
-    cd "$REPO_NAME"
     bash pre-push-validation.sh --install-hook
-    cd - > /dev/null
 fi
 echo ""
 echo "  Then drop your code into src/ and update README.md + CLAUDE.md context fields."

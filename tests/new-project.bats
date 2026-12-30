@@ -61,6 +61,16 @@ check_lang() {
     grep -q "^pre-commit install" "$GH_STUB_LOG"
 }
 
+@test "answering y on a terminal installs the pre-push hook" {
+    # the prompt needs a tty on stdin, so run under a pseudo-terminal
+    run python3 -c 'import os, pty, sys; sys.exit(os.waitstatus_to_exitcode(pty.spawn(sys.argv[1:])))' \
+        bash "$REPO_ROOT/new-project.sh" python demo-proj <<< "y"
+    [ "$status" -eq 0 ]
+    [[ "$output" == *"Install pre-push validation hook?"* ]]
+    [ -x demo-proj/.git/hooks/pre-push ]
+    [[ "$output" == *"Then drop your code into src/"* ]]
+}
+
 @test "secrets.sh is committed, executable and uses the project name" {
     for lang in python csharp cpp node-spa iac; do
         rm -rf demo-proj "$GH_STUB_ORIGIN"
