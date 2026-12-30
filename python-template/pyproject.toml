@@ -12,15 +12,14 @@ license = { file = "LICENSE" }
 dependencies = []
 
 [project.optional-dependencies]
-dev = ["black==25.1.0", "ruff==0.11.9", "isort==6.0.1", "pre-commit", "pytest", "pytest-cov", "detect-secrets"]
-
-[tool.black]
-line-length = 88
-target-version = ["py311"]
+dev = ["ruff==0.17.3", "isort==6.0.1", "pre-commit", "pytest", "pytest-cov", "detect-secrets"]
 
 [tool.ruff]
 line-length = 88
 target-version = "py311"
+
+[tool.ruff.format]
+exclude = ["*.md"]  # Ruff also formats Python code blocks in Markdown
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "N", "UP", "S", "B", "A", "C4", "PT"]

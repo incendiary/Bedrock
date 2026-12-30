@@ -70,8 +70,8 @@ detect-secrets scan > .secrets.baseline
 ```
 
 Required config files (templates already in this repo):
-- `pyproject.toml` — Black, Ruff, isort config
-- `.pre-commit-config.yaml` — gitleaks, trufflehog, black, ruff, isort, detect-secrets hooks
+- `pyproject.toml` — Ruff, isort config
+- `.pre-commit-config.yaml` — gitleaks, trufflehog, ruff, isort, detect-secrets hooks
 - `.github/workflows/ci.yml` — lint + test + secret-scan on push/PR
 - `.gitleaks.toml` — gitleaks config with `.secrets.baseline` allowlist
 - `.secrets.baseline` — detect-secrets known-findings baseline (committed, not ignored)

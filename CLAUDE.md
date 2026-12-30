@@ -19,7 +19,7 @@ language formatters, CI, Dependabot and branch protection.
 - Template files are copied into other repos: no personal, employer, or client names, no
   absolute paths, no real secrets. Treat everything here as public.
 - Do not hand-edit `.secrets.baseline`; regenerate with `detect-secrets scan`.
-- Pin tool versions explicitly (`pip install black==X.Y.Z`, Action SHAs), never floating.
+- Pin tool versions explicitly (`pip install ruff==X.Y.Z`, Action SHAs), never floating.
 - One PR per roadmap item. Conventional commit titles (`fix(python): ...`).
 - Never rewrite git history or force-push without the owner's explicit instruction.
 - Do not run `new-project.sh` for real: it creates GitHub repos. Test with a stubbed `gh`.

@@ -118,7 +118,7 @@ Effort: XS under 15 min, S under 1 h, M half a day, L a day.
   in CI use `npm i -g bats@1.11.0` or the pinned action SHA. Verify: `bats tests/` green locally.
 - [ ] **T-2: Build every template in CI.** (PR open; done when merged and green). Sonnet. M. Needs: R-1, R-2, R-3, T-1. Files: root `ci.yml`.
   Matrix job: copy the template to a temp dir, `sed` `PROJECT_NAME`, `git init`, run that template's own lint, test, build
-  (Python: pip install, black, ruff, pytest; C#: dotnet format, build, test; C++: cmake, ctest; node: npm ci, lint, build).
+  (Python: pip install, ruff check, ruff format, pytest; C#: dotnet format, build, test; C++: cmake, ctest; node: npm ci, lint, build).
   Verify: job green for all four; deliberately break one template locally and confirm the matrix leg fails.
 
 ## Phase 4: new template
