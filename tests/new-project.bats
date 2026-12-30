@@ -55,6 +55,24 @@ check_lang() {
     grep -q "^repo create .* --public" "$GH_STUB_LOG"
 }
 
+@test "pre-commit hooks are installed" {
+    run_np python demo-proj
+    [ "$status" -eq 0 ]
+    grep -q "^pre-commit install" "$GH_STUB_LOG"
+}
+
+@test "secrets.sh is committed, executable and uses the project name" {
+    for lang in python csharp cpp node-spa iac; do
+        rm -rf demo-proj "$GH_STUB_ORIGIN"
+        git init -q --bare -b main "$GH_STUB_ORIGIN"
+        run_np "$lang" demo-proj
+        [ "$status" -eq 0 ]
+        git -C demo-proj ls-files --error-unmatch secrets.list
+        [[ "$(git -C demo-proj ls-files -s secrets.sh)" == 100755* ]]
+        grep -q '^SERVICE="demo-proj"' demo-proj/secrets.sh
+    done
+}
+
 @test "default visibility is private" {
     run_np python demo-proj
     grep -q "^repo create .* --private" "$GH_STUB_LOG"

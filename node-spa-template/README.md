@@ -49,6 +49,24 @@ REPO_NAME/
 
 ---
 
+## Secrets
+
+Values never go in the repo. List each name in `secrets.list`, then:
+
+```bash
+./secrets.sh set API_TOKEN      # stores it in the macOS login keychain
+./secrets.sh run npm run dev   # runs with every listed name in the environment
+```
+
+The environment wins over the keychain. On Linux, export the variables. In CI, run
+`gh secret set API_TOKEN` and pass it in `env:` on the one step that needs it.
+The keychain does not sync between Macs, so keep a copy in your password manager.
+
+The pre-commit hook blocks plain-text passwords. If a finding is wrong, end the line with a
+`gitleaks:allow` or `pragma: allowlist secret` comment, whichever scanner reported it.
+
+---
+
 ## Development
 
 | Command | Description |

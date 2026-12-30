@@ -116,6 +116,12 @@ gh api "repos/$GITHUB_USER/$REPO_NAME/branches/main/protection" \
 }
 EOF
 
+# After the initial commit: the hooks block commits to main
+if ! { command -v pre-commit >/dev/null && pre-commit install; }; then
+    echo "WARNING: pre-commit hooks are NOT installed, so nothing checks for secrets before a commit." >&2
+    echo "         Run 'pre-commit install' in $REPO_NAME (get it with: brew install pre-commit)." >&2
+fi
+
 echo ""
 echo "Done. Next steps:"
 echo "  cd $REPO_NAME"

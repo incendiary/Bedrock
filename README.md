@@ -39,7 +39,8 @@ The script creates a private GitHub repo under your account, seeds it from the r
 | `.pre-commit-config.yaml` | gitleaks · TruffleHog · detect-secrets · language formatter |
 | `.github/workflows/ci.yml` | Build, test, lint, secret scan on push/PR |
 | `.github/dependabot.yml` | Weekly Dependabot updates for packages + Actions |
-| `.gitleaks.toml` | Gitleaks config with `.secrets.baseline` allowlist |
+| `.gitleaks.toml` | Gitleaks config: plain-text password rules and a `.secrets.baseline` allowlist |
+| `secrets.sh`, `secrets.list` | Read secrets from the environment or the macOS keychain (see [Secrets](#secrets)) |
 | `.secrets.baseline` | detect-secrets baseline (committed; regenerate after adding code) |
 | `.gitignore` | Comprehensive ignores for the language |
 | `LICENSE` | PolyForm Noncommercial 1.0.0; commercial use needs a paid licence (see the file) |
@@ -53,6 +54,7 @@ The script creates a private GitHub repo under your account, seeds it from the r
 | `package.json` (workspaces) | Node/SPA: root workspace manifest for server + client |
 | `vite.config.js` | Node/SPA: Vite config proxying `/api` to Express, builds to `server/public/` |
 | `versions.tf` / `main.tf` / `variables.tf` | IaC: Terraform skeleton with version pins and common tags |
+| `ansible.cfg` / `vault-pass.sh` | IaC: Ansible Vault password from `secrets.sh` |
 | `terraform.tfvars.example` | IaC: sample variables; real `terraform.tfvars` is gitignored |
 
 ---
@@ -77,6 +79,19 @@ Each generated README contains a seven-item roadmap. Bedrock wires up four of th
 | 3 | Code quality pass — run the CLAUDE.md audit on your code |
 | 5 | Tests — scaffold provided; write tests for your implementation |
 | 6 | Documentation — README scaffold provided; fill in description + usage |
+
+---
+
+## Secrets
+
+Generated projects keep secret values out of the repo:
+
+- **On a Mac**, `./secrets.sh set NAME` stores a value in the login keychain, and `./secrets.sh run COMMAND` runs a command with every name in `secrets.list` exported.
+- **Elsewhere**, `secrets.sh` uses the environment first, so CI (GitHub Actions secrets) and Linux need no changes.
+- **Terraform** reads `TF_VAR_*` through `secrets.sh run`. **Ansible** variables are committed encrypted with Ansible Vault, whose password comes from `secrets.sh`.
+- **Before a commit**, gitleaks blocks plain-text passwords. Its default rules look for high-entropy strings and miss passwords people choose, so each template adds rules for them. detect-secrets runs as a second check. `new-project.sh` installs the hooks if `pre-commit` is available, and warns if it is not.
+
+Known gaps: passwords under six characters, and passwords in XML attributes.
 
 ---
 
@@ -122,7 +137,7 @@ The rule is enforced, not just stated:
 ```bash
 pip install pyyaml
 python scripts/check-conformance.py     # templates agree on hooks, scan jobs, check names, pre-push script
-npm install --no-save bats@1.11.0 && npx bats tests/   # new-project.sh against a stubbed gh
+npm install --no-save bats@1.11.0 && npx bats tests/   # new-project.sh against a stubbed gh; secret rules (needs gitleaks)
 ```
 
 CI runs both, and builds every template as a generated project (the `Template (…)` jobs). Work items are in [ROADMAP.md](ROADMAP.md).
