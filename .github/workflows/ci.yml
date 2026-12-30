@@ -53,8 +53,10 @@ jobs:
           pip install detect-secrets==1.5.0
           git ls-files -z | xargs -0 detect-secrets-hook --baseline .secrets.baseline
 
-      - name: Test new-project.sh (bats, stubbed gh)
+      - name: Test new-project.sh and secret handling (bats, stubbed gh)
         run: |
+          go install github.com/zricethezav/gitleaks/v8@v8.27.2
+          export PATH="$(go env GOPATH)/bin:$PATH"
           npm install --no-save bats@1.11.0
           npx bats tests/
 

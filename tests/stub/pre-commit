@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Stub pre-commit for tests/new-project.bats: logs args to $GH_STUB_LOG.
+echo "pre-commit $*" >> "$GH_STUB_LOG"

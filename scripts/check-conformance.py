@@ -7,6 +7,7 @@ Run from anywhere: paths resolve relative to the repo root (or argv[1]).
 
 import re
 import sys
+import tomllib
 from pathlib import Path
 
 import yaml
@@ -73,6 +74,14 @@ def check_identical_files(label, paths):
 
 # .gitleaks.toml and pre-push-validation.sh: byte-identical
 check_identical_files(".gitleaks.toml", [ROOT / d / ".gitleaks.toml" for d in TEMPLATES.values()])
+check_identical_files("secrets.sh", [ROOT / d / "secrets.sh" for d in TEMPLATES.values()])
+# The root config has extra rules of its own, but must carry every template rule.
+root_rules, template_rules = (
+    tomllib.loads((ROOT / d / ".gitleaks.toml").read_text()).get("rules", []) for d in (".", "python-template")
+)
+for rule in template_rules:
+    if rule not in root_rules:
+        fail(f".gitleaks.toml: root lacks template rule '{rule['id']}'")
 # iac-template ships no pre-push-validation.sh: five copies are root plus four templates.
 check_identical_files("pre-push-validation.sh", PRE_PUSH)
 

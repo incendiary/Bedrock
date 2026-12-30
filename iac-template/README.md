@@ -19,6 +19,8 @@ static analysis, Dependabot, and branch protection.
 | `outputs.tf` | Outputs, including the common tag set |
 | `terraform.tfvars.example` | Copy to `terraform.tfvars` (gitignored) and fill in |
 | `modules/` | Reusable modules |
+| `secrets.sh`, `secrets.list` | Read secrets from the environment or the macOS keychain |
+| `ansible.cfg`, `vault-pass.sh` | Give Ansible its vault password the same way |
 
 ---
 
@@ -33,6 +35,31 @@ terraform validate
 Copy `terraform.tfvars.example` to `terraform.tfvars` and set the required
 variables. `terraform.tfvars`, state files, `.terraform/`, and AMI identifiers
 are gitignored and must never be committed.
+
+## Secrets
+
+Values never go in the repo. List each name in `secrets.list`, then:
+
+```bash
+./secrets.sh set TF_VAR_db_password      # stores it in the macOS login keychain
+./secrets.sh run terraform plan   # runs with every listed name in the environment
+```
+
+The environment wins over the keychain. On Linux, export the variables. In CI, run
+`gh secret set TF_VAR_db_password` and pass it in `env:` on the one step that needs it.
+The keychain does not sync between Macs, so keep a copy in your password manager.
+
+**Terraform:** declare the variable with `sensitive = true` and no default. Terraform state still
+holds the value in plain text, so protect the state file. Use SSO or a profile for AWS on your
+Mac, and OIDC in CI, rather than stored access keys.
+
+**Ansible:** `ansible.cfg` reads the vault password through `vault-pass.sh`. Set it once with
+`./secrets.sh set ANSIBLE_VAULT_PASSWORD`; until then, Ansible commands here stop with an error.
+Keep encrypted values in `group_vars/<group>/vault.yml` (`ansible-vault create`), name them
+`vault_<name>`, and refer to them as `"{{ vault_<name> }}"`.
+
+The pre-commit hook blocks plain-text passwords. If a finding is wrong, end the line with a
+`gitleaks:allow` or `pragma: allowlist secret` comment, whichever scanner reported it.
 
 ## Plan and apply
 
