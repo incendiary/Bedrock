@@ -23,7 +23,8 @@ pre-commit install
 npm run dev
 ```
 
-The Express server runs on `http://localhost:3000`.
+The Express server runs on `http://localhost:3000`. It listens on this machine only, because `/uploads`
+has no sign-in. Add authentication before you set `HOST=0.0.0.0`.
 The Vite dev server runs on `http://localhost:5173` and proxies `/api` to the Express server.
 
 ---

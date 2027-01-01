@@ -244,3 +244,22 @@ check_lang() {
     [[ "$output" == *"outside the Bedrock folder"* ]]
     ! grep -q "^repo create" "$GH_STUB_LOG"
 }
+
+@test "node-spa: the server listens on this machine only unless HOST says otherwise" {
+    command -v node >/dev/null || skip "node not installed"
+    run_np node-spa demo-proj
+    [ "$status" -eq 0 ]
+    # a stand-in express that reports where it was asked to listen, so nothing opens a port
+    mkdir -p demo-proj/node_modules/express
+    echo '{"name":"express","type":"module","exports":"./index.js"}' >demo-proj/node_modules/express/package.json
+    cat >demo-proj/node_modules/express/index.js <<'JS'
+export default function express() {
+  return { use() {}, get() {}, listen: (port, host) => console.log(`host=${typeof host === 'string' ? host : 'all'}`) };
+}
+express.json = express.static = () => {};
+JS
+    run env -u HOST node demo-proj/server/src/index.js
+    [[ "$output" == *"host=127.0.0.1"* ]]
+    HOST=0.0.0.0 run node demo-proj/server/src/index.js
+    [[ "$output" == *"host=0.0.0.0"* ]]
+}
