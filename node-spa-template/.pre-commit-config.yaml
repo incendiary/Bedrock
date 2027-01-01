@@ -32,12 +32,12 @@ repos:
     hooks:
       - id: detect-secrets
 
-  # ESLint — Vue 3 + JS linting
+  # ESLint — Vue 3 client and Express server
   - repo: local
     hooks:
       - id: eslint
-        name: ESLint (client)
+        name: ESLint
         language: node
-        entry: npm run lint -w client
+        entry: npm run lint
         pass_filenames: false
-        files: ^client/src/.*\.(js|vue)$
+        files: ^(client|server)/src/.*\.(js|vue)$

@@ -8,10 +8,12 @@
   "scripts": {
     "dev": "concurrently \"npm run dev -w server\" \"npm run dev -w client\"",
     "build": "npm run build -w client",
-    "lint": "npm run lint -w client",
+    "lint": "node --check server/src/index.js && eslint server/src && npm run lint -w client",
     "start": "npm run start -w server"
   },
   "devDependencies": {
-    "concurrently": "^9.0.0"
+    "@eslint/js": "^9.0.0",
+    "concurrently": "^9.0.0",
+    "eslint": "^9.0.0"
   }
 }

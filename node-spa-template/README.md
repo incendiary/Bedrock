@@ -74,7 +74,7 @@ The pre-commit hook blocks plain-text passwords. If a finding is wrong, end the 
 |---------|-------------|
 | `npm run dev` | Start server + client in watch mode |
 | `npm run build` | Build Vue SPA to `server/public/` |
-| `npm run lint` | Run ESLint across `client/src/` |
+| `npm run lint` | Syntax-check the server, then run ESLint across server and client |
 | `npm run start` | Start production server (requires `npm run build` first) |
 
 ---
