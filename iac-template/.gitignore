@@ -30,6 +30,10 @@ ami-ids.txt
 vault-password*
 
 # Credentials and secrets
+.env
+.env.*
+*.env
+!.env.example
 *.pem
 *.key
 *.ppk
@@ -37,8 +41,6 @@ vault-password*
 *.pfx
 credentials
 aws-credentials*
-.env
-.env.*
 secrets.json
 
 # OS and editor

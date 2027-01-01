@@ -14,10 +14,13 @@ yarn-error.log*
 dist/
 server/public/
 
-# Environment
+# Secrets / env
 .env
-.env.local
-.env.*.local
+.env.*
+*.env
+!.env.example
+*.pem
+*.key
 
 # SQLite database (local data — not committed)
 *.db

@@ -38,7 +38,10 @@ graph_info.json
 Thumbs.db
 
 # Secrets / env
+.env
+.env.*
 *.env
+!.env.example
 *.pem
 *.key
 secrets.*

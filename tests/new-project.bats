@@ -151,3 +151,16 @@ check_lang() {
     run ctest --test-dir build --no-tests=error
     [ "$status" -ne 0 ]
 }
+
+@test "environment and key files are ignored in every project" {
+    for lang in python csharp cpp node-spa iac; do
+        rm -rf demo-proj "$GH_STUB_ORIGIN"
+        git init -q --bare -b main "$GH_STUB_ORIGIN"
+        run_np "$lang" demo-proj
+        [ "$status" -eq 0 ]
+        for f in .env .env.local .env.production prod.env server.pem server.key; do
+            git -C demo-proj check-ignore -q --no-index "$f" || { echo "$lang: $f not ignored"; return 1; }
+        done
+        ! git -C demo-proj check-ignore -q --no-index .env.example || { echo "$lang: .env.example ignored"; return 1; }
+    done
+}
