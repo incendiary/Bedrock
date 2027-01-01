@@ -35,6 +35,7 @@ terraform validate
 Copy `terraform.tfvars.example` to `terraform.tfvars` and set the required
 variables. `terraform.tfvars`, state files, `.terraform/`, and AMI identifiers
 are gitignored and must never be committed.
+Commit `.terraform.lock.hcl`: it fixes the provider versions and checksums.
 
 ## Secrets
 

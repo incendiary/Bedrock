@@ -319,3 +319,15 @@ JS
         grep -q 'GITLEAKS_VERSION: "8.27.2"' "$f" || { echo "$f"; return 1; }
     done
 }
+
+@test "toolchains: supported .NET, advisory checkov, committed lock file, one clang-format version" {
+    cd "$REPO_ROOT"
+    grep -q '<TargetFramework>net10.0<' csharp-template/src/PROJECT_NAME.csproj
+    ! git grep -n -e '\.NET 8' -e '"8\.x"' -- csharp-template .github
+    grep -q -- '--args=--soft-fail' iac-template/.pre-commit-config.yaml
+    ! grep -q 'terraform.lock.hcl' iac-template/.gitignore
+    local v
+    v="$(sed -n '/mirrors-clang-format/{n;s/.*rev: v//p;}' cpp-template/.pre-commit-config.yaml)"
+    grep -q "pip install clang-format==$v" cpp-template/.github/workflows/ci.yml
+    ! grep -q 'clang-tidy' cpp-template/.github/workflows/ci.yml
+}

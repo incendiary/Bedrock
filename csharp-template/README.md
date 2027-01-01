@@ -23,7 +23,7 @@ pre-commit install
 ```
 
 ### Requirements
-- [.NET 8 SDK](https://dotnet.microsoft.com/download)
+- [.NET 10 SDK](https://dotnet.microsoft.com/download)
 - [pre-commit](https://pre-commit.com/)
 - [gitleaks](https://github.com/gitleaks/gitleaks) (installed via pre-commit)
 

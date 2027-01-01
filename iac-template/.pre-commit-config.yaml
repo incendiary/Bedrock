@@ -31,7 +31,8 @@ repos:
       - id: terraform_fmt
       - id: terraform_validate
       - id: terraform_checkov
-        args: ["--args=--quiet"]
+        args: ["--args=--quiet", "--args=--soft-fail"]
+        verbose: true  # advisory: show the findings without blocking the commit
 
   - repo: https://github.com/Yelp/detect-secrets
     rev: v1.5.0
