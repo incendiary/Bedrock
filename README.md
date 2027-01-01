@@ -15,7 +15,7 @@ You need:
 - [GitHub CLI](https://cli.github.com/) (`gh`), signed in with `gh auth login`
 - [pre-commit](https://pre-commit.com/) (`brew install pre-commit`), for the secret-scanning hooks
 
-The new repo goes under your `gh` account. Set `BEDROCK_GITHUB_USER` to use another account or an organisation. The gitleaks Action needs a licence key for organisation repositories: add it as the `GITLEAKS_LICENSE` secret, or the `Checks` job fails.
+The new repo goes under your `gh` account. Set `BEDROCK_GITHUB_USER` to use another account or an organisation. The gitleaks Action needs a licence key for organisation repositories: add it as the `GITLEAKS_LICENSE` secret, or the `Checks` job fails. Dependabot pull requests read only Dependabot secrets, so add the key there too.
 
 ```bash
 # Clone this repo once
