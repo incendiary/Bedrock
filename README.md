@@ -56,7 +56,7 @@ GitHub refuses branch protection on private repos without a paid plan. The scrip
 | `LICENSE` | PolyForm Noncommercial 1.0.0, without a copyright notice (see [Licence](#licence)) |
 | `pre-push-validation.sh` | Runs the steps in your `ci.yml` locally before you push; `bash pre-push-validation.sh --install-hook` installs it (chains any existing pre-push hook) |
 | `README.md` | Project README with roadmap table |
-| `pyproject.toml` | Python: Ruff and isort config |
+| `pyproject.toml` | Python: Ruff config |
 | `.editorconfig` | C#: Microsoft conventions + naming/compiler warnings |
 | `.clang-format` | C++: Google-based style, 100-char columns |
 | `.clang-tidy` | C++: Core Guidelines + modernize checks |
@@ -108,6 +108,12 @@ Known gaps, so do not rely on the scanners alone: passwords under six characters
 ## Using CLAUDE.md
 
 After running `new-project.sh`, open the project in Claude Code. The `CLAUDE.md` in the project root will be loaded automatically. Fill in the four context fields at the top (Type, Authorization, Release intent, Audience), then tell Claude to start the audit.
+
+---
+
+## Authorised use
+
+For authorised use only. It comes without warranty, and you are responsible for how you use it.
 
 ---
 

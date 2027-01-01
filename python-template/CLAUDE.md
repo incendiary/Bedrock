@@ -68,8 +68,8 @@ SKIP=no-commit-to-branch pre-commit run --all-files
 ```
 
 Required config files (templates already in this repo):
-- `pyproject.toml` — Ruff, isort config
-- `.pre-commit-config.yaml` — gitleaks, trufflehog, ruff, isort, detect-secrets hooks
+- `pyproject.toml` — Ruff config
+- `.pre-commit-config.yaml` — gitleaks, trufflehog, ruff, detect-secrets hooks
 - `.github/workflows/ci.yml` — lint + test + secret-scan on pull requests and weekly
 - `.gitleaks.toml` — gitleaks config with plain-text password rules
 

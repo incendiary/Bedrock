@@ -80,6 +80,12 @@ Checkov runs in advisory mode: it reports findings but does not fail the build,
 because infrastructure built from this template may host deliberately vulnerable
 services by design.
 
+## Authorised use
+
+For authorised use only. It comes without warranty, and you are responsible for how you use it.
+
+---
+
 ## License
 
 This project is licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE).

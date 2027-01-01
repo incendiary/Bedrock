@@ -306,3 +306,16 @@ JS
     done
     refute grep -q "^repo create" "$GH_STUB_LOG"
 }
+
+@test "every README states the terms of use, and tool versions are pinned and consistent" {
+    cd "$REPO_ROOT"
+    for f in README.md *-template/README.md; do
+        grep -q 'authorised use only' "$f" || { echo "$f"; return 1; }
+        grep -q 'without warranty' "$f" || { echo "$f"; return 1; }
+    done
+    ! git grep -n -i -e 'isort' -e 'profile = "black"' -e 'lts/\*' -e '| v1.0.0  | Public release' -- '*-template' shared .github
+    ! git grep -nE '"(pytest|pytest-cov|pre-commit|detect-secrets)"' -- '*-template/pyproject.toml'
+    for f in *-template/.github/workflows/ci.yml .github/workflows/ci.yml; do
+        grep -q 'GITLEAKS_VERSION: "8.27.2"' "$f" || { echo "$f"; return 1; }
+    done
+}
