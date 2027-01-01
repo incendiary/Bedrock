@@ -34,10 +34,6 @@ HOOK_ALLOWLIST = {
     # Real gap, tracked here so the gate lands; remove when iac-template gains check-json.
     ("iac", "check-json"),
 }
-PRE_PUSH = [ROOT / "pre-push-validation.sh"] + [
-    ROOT / d / "pre-push-validation.sh" for d in TEMPLATES.values()
-]
-
 violations = []
 
 
@@ -72,26 +68,28 @@ def check_identical_files(label, paths):
                 fail(f"{label}: {n} differs from {ref_name}")
 
 
-# .gitleaks.toml and pre-push-validation.sh: byte-identical
-check_identical_files(".gitleaks.toml", [ROOT / d / ".gitleaks.toml" for d in TEMPLATES.values()])
-check_identical_files("secrets.sh", [ROOT / d / "secrets.sh" for d in TEMPLATES.values()])
-# The root config has extra rules of its own, but must carry every template rule.
-root_rules, template_rules = (
-    tomllib.loads((ROOT / d / ".gitleaks.toml").read_text()).get("rules", []) for d in (".", "python-template")
+# Files every generated project gets live once, in shared/. A template copy would override them.
+for name in (".gitleaks.toml", "secrets.sh", "pre-push-validation.sh", "LICENSE"):
+    if not (ROOT / "shared" / name).exists():
+        fail(f"shared/{name} missing")
+    for d in TEMPLATES.values():
+        if (ROOT / d / name).exists():
+            fail(f"{d}/{name}: belongs in shared/")
+# The root config has extra rules of its own, but must carry every shared rule.
+root_rules, shared_rules = (
+    tomllib.loads((ROOT / d / ".gitleaks.toml").read_text()).get("rules", []) for d in (".", "shared")
 )
-for rule in template_rules:
+for rule in shared_rules:
     if rule not in root_rules:
-        fail(f".gitleaks.toml: root lacks template rule '{rule['id']}'")
-# iac-template ships no pre-push-validation.sh: five copies are root plus four templates.
-check_identical_files("pre-push-validation.sh", PRE_PUSH)
+        fail(f".gitleaks.toml: root lacks shared rule '{rule['id']}'")
+check_identical_files("pre-push-validation.sh", [ROOT / "pre-push-validation.sh", ROOT / "shared" / "pre-push-validation.sh"])
 
-# LICENSE: the five templates are byte-identical, and the root is the same text with the project name filled in
-check_identical_files("LICENSE", [ROOT / d / "LICENSE" for d in TEMPLATES.values()])
-root_licence, template_licence = ROOT / "LICENSE", ROOT / "python-template" / "LICENSE"
+# LICENSE: the root is the shared text with the project name filled in
+root_licence, shared_licence = ROOT / "LICENSE", ROOT / "shared" / "LICENSE"
 if not root_licence.exists():
     fail("LICENSE: root LICENSE missing")
-elif template_licence.exists() and root_licence.read_text() != template_licence.read_text().replace("PROJECT_NAME", "Bedrock"):
-    fail("LICENSE: root LICENSE differs from the template text with PROJECT_NAME replaced by Bedrock")
+elif shared_licence.exists() and root_licence.read_text() != shared_licence.read_text().replace("PROJECT_NAME", "Bedrock"):
+    fail("LICENSE: root LICENSE differs from shared/LICENSE with PROJECT_NAME replaced by Bedrock")
 
 # pre-commit
 revs = {k: {} for k in PRE_COMMIT_REPOS}

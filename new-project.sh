@@ -78,6 +78,8 @@ gh repo clone "$GITHUB_USER/$REPO_NAME" "$REPO_NAME"
 cd "$REPO_NAME"
 
 echo "==> Seeding from $TEMPLATE_LANG template"
+# Files every template shares, then the language files (which win)
+cp -r "$SCRIPT_DIR/shared/." .
 cp -r "$TEMPLATE_DIR/." .
 
 echo "==> Substituting PROJECT_NAME → $REPO_NAME"

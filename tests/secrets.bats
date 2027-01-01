@@ -1,32 +1,30 @@
 #!/usr/bin/env bats
-# Plants made-up passwords in a copy of each template: its .gitleaks.toml must catch every one.
+# Plants made-up passwords in a throwaway repo: the shared .gitleaks.toml must catch every one.
 # Needs gitleaks on PATH. Values are built at run time so this file stays clean.
 
 setup() {
     unset $(compgen -e | grep '^GIT_') GITLEAKS_CONFIG
     REPO_ROOT="$(cd "$BATS_TEST_DIRNAME/.." && pwd)"
+    export PATH="$REPO_ROOT/tests/stub:$PATH" # never touch the real keychain
     P="Summer""2023x"
     cd "$BATS_TEST_TMPDIR"
 }
 
-# scan TEMPLATE: stage everything in ./p and scan it the way the pre-commit hook does
+# stage everything in ./p and scan it the way the pre-commit hook does
 scan() {
-    cp "$REPO_ROOT/$1-template/.gitleaks.toml" p/
+    cp "$REPO_ROOT/shared/.gitleaks.toml" p/
     git -C p init -q
     git -C p add -A
     (cd p && gitleaks git --pre-commit --staged --redact --no-banner -v)
 }
 
-# planted FILE RULE CONTENT: every template must report RULE for CONTENT in FILE
+# planted FILE RULE CONTENT: gitleaks must report RULE for CONTENT in FILE
 planted() {
-    local t
-    for t in python csharp cpp node-spa iac; do
-        rm -rf p && mkdir p
-        printf '%s\n' "$3" > "p/$1"
-        run scan "$t"
-        [ "$status" -eq 1 ] || { echo "$t: missed $1"; return 1; }
-        [[ "$output" == *"$2"* ]] || { echo "$t: $1 not reported by $2"; return 1; }
-    done
+    rm -rf p && mkdir p
+    printf '%s\n' "$3" > "p/$1"
+    run scan
+    [ "$status" -eq 1 ] || { echo "missed $1"; return 1; }
+    [[ "$output" == *"$2"* ]] || { echo "$1 not reported by $2"; return 1; }
 }
 
 @test "Ansible inventory, inline" { planted inventory.ini password-unquoted "h1 ansible_user=a ansible_password=$P"; }  # pragma: allowlist secret
@@ -58,14 +56,14 @@ variable "db_password" {
   sensitive = true
 }
 EOF
-    scan iac
+    scan
 }
 
 # --- secrets.sh ---
 
 secrets_project() {
     mkdir p
-    cp "$REPO_ROOT/python-template/secrets.sh" p/
+    cp "$REPO_ROOT/shared/secrets.sh" p/
     printf '# comment\nBEDROCK_TEST_A\n' > p/secrets.list
 }
 

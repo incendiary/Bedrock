@@ -8,14 +8,15 @@ language formatters, CI, Dependabot and branch protection.
 ## Layout
 
 - `new-project.sh`: generator. Needs `gh` authenticated; substitutes `PROJECT_NAME` / `REPO_NAME`.
-- `<lang>-template/`: files copied verbatim into a new repo. Treat them as product, not scaffolding.
+- `shared/`: files every new repo gets, whatever the language. Change them here only.
+- `<lang>-template/`: language files, copied over `shared/` into a new repo. Treat both as product, not scaffolding.
 - `.github/workflows/`, `.pre-commit-config.yaml`, `.gitleaks.toml`: Bedrock's own gates.
 - `ROADMAP.md`: ordered work items for agents. `REVIEW.md`: the findings behind them.
 
 ## Rules
 
-- **Universality rule:** any security or tooling change lands in all templates and in the root
-  config in the same PR (see README "Contributing"). Do not change one template alone.
+- **Universality rule:** any security or tooling change lands in `shared/` or in all templates, and in
+  the root config, in the same PR (see README "Contributing"). Do not change one template alone.
 - Template files are copied into other repos: no personal, employer, or client names, no
   absolute paths, no real secrets. Treat everything here as public.
 - Do not hand-edit `.secrets.baseline`; regenerate with `detect-secrets scan`.

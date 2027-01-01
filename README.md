@@ -124,6 +124,8 @@ pip install pre-commit
 pre-commit install
 ```
 
+Files every project gets (gitleaks rules, `secrets.sh`, the pre-push script, the licence) live once in `shared/`.
+
 **Universality rule:** any security or tooling addition must be applied consistently across:
 - All five template `.pre-commit-config.yaml` files
 - All five template `.github/workflows/ci.yml` files
