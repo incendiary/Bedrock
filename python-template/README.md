@@ -12,7 +12,7 @@ git clone git@github.com:GITHUB_USER/PROJECT_NAME.git
 cd PROJECT_NAME
 
 # Create and activate virtual environment
-python -m venv .venv
+python3 -m venv .venv
 source .venv/bin/activate   # Windows: .venv\Scripts\activate
 
 # Install dependencies
@@ -68,7 +68,7 @@ isort .
 pytest
 
 # Run all pre-commit hooks manually
-pre-commit run --all-files
+SKIP=no-commit-to-branch pre-commit run --all-files
 ```
 
 ---

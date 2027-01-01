@@ -50,9 +50,10 @@ destroying `.git` and reinitialising. **Do not proceed until history is clean.**
 ### Step 3 — Tooling
 
 ```bash
+python3 -m venv .venv && source .venv/bin/activate
 pip install pre-commit==4.7.0 detect-secrets==1.5.0 checkov==3.3.29
 pre-commit install
-pre-commit run --all-files
+SKIP=no-commit-to-branch pre-commit run --all-files
 ```
 
 Config files (templates already in this repo):

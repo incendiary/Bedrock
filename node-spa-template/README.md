@@ -8,7 +8,7 @@ TODO: Add a one-line description of this project.
 
 - Node.js ≥ 22.14
 - npm ≥ 10
-- [pre-commit](https://pre-commit.com/) (`pip install pre-commit`)
+- [pre-commit](https://pre-commit.com/) (`brew install pre-commit`)
 - [gitleaks](https://github.com/gitleaks/gitleaks)
 
 ---

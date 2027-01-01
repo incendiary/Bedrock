@@ -12,7 +12,7 @@ git clone git@github.com:GITHUB_USER/PROJECT_NAME.git
 cd PROJECT_NAME
 
 # Install pre-commit hooks
-pip install pre-commit
+brew install pre-commit   # or: pipx install pre-commit
 pre-commit install
 
 # Build
@@ -60,10 +60,10 @@ The pre-commit hook blocks plain-text passwords. If a finding is wrong, end the 
 
 ```bash
 # Format code
-clang-format -i src/**/*.cpp src/**/*.h
+find src -name '*.cpp' -o -name '*.h' | xargs clang-format -i
 
 # Check formatting without modifying
-clang-format --dry-run --Werror src/**/*.cpp src/**/*.h
+find src -name '*.cpp' -o -name '*.h' | xargs clang-format --dry-run --Werror
 
 # Build with tests
 cmake -B build -DBUILD_TESTS=ON
@@ -71,7 +71,7 @@ cmake --build build
 ctest --test-dir build --output-on-failure
 
 # Run all pre-commit hooks manually
-pre-commit run --all-files
+SKIP=no-commit-to-branch pre-commit run --all-files
 ```
 
 ---

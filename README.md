@@ -129,7 +129,7 @@ After running `new-project.sh`, open the project in Claude Code. The `CLAUDE.md`
 ```bash
 git clone git@github.com:incendiary/Bedrock.git
 cd Bedrock
-pip install pre-commit
+brew install pre-commit   # or: pipx install pre-commit
 pre-commit install
 ```
 
@@ -146,7 +146,8 @@ If you add a tool in one place, add it everywhere before committing.
 The rule is enforced, not just stated:
 
 ```bash
-pip install pyyaml
+python3 -m venv .venv && source .venv/bin/activate
+pip install pyyaml==6.0.2 detect-secrets==1.5.0
 python scripts/check-conformance.py     # templates agree on hooks, scan jobs, check names, pre-push script
 npm install --no-save bats@1.11.0 && npx bats tests/   # new-project.sh against a stubbed gh; secret rules (needs gitleaks)
 ```

@@ -142,26 +142,22 @@ echo "Done. Next steps:"
 echo "  cd $REPO_NAME"
 case "$TEMPLATE_LANG" in
     python)
-        echo "  python -m venv .venv && source .venv/bin/activate"
+        echo "  python3 -m venv .venv && source .venv/bin/activate"
         echo "  pip install -e '.[dev]'"
-        echo "  pre-commit install"
         ;;
     csharp)
         echo "  dotnet restore"
-        echo "  pip install pre-commit detect-secrets && pre-commit install"
         ;;
     cpp)
         echo "  cmake -B build -DCMAKE_BUILD_TYPE=Release"
-        echo "  pip install pre-commit detect-secrets && pre-commit install"
         ;;
     node-spa)
         echo "  npm install"
-        echo "  pip install pre-commit detect-secrets && pre-commit install"
         echo "  npm run dev"
         ;;
     iac)
         echo "  terraform init && terraform fmt -check -recursive && terraform validate"
-        echo "  pip install pre-commit detect-secrets checkov && pre-commit install"
+        echo "  brew install checkov   # used by the pre-commit hook"
         echo "  cp terraform.tfvars.example terraform.tfvars   # then edit; it is gitignored"
         ;;
 esac

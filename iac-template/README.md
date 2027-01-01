@@ -73,7 +73,7 @@ terraform apply tfplan
 
 ```bash
 pre-commit install
-pre-commit run --all-files
+SKIP=no-commit-to-branch pre-commit run --all-files
 ```
 
 Checkov runs in advisory mode: it reports findings but does not fail the build,

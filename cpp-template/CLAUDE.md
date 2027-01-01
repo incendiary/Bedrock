@@ -69,15 +69,15 @@ brew install llvm          # macOS
 apt install clang-format clang-tidy  # Debian/Ubuntu
 
 # Format check
-clang-format --dry-run --Werror src/**/*.cpp src/**/*.h
+find src -name '*.cpp' -o -name '*.h' | xargs clang-format --dry-run --Werror
 
 # Static analysis
-clang-tidy src/**/*.cpp -- -std=c++17
+find src -name '*.cpp' | xargs -I{} clang-tidy {} -- -std=c++17
 
 # Install pre-commit and detect-secrets
-pip install pre-commit==4.7.0 detect-secrets==1.5.0
+brew install pre-commit
 pre-commit install
-pre-commit run --all-files
+SKIP=no-commit-to-branch pre-commit run --all-files
 ```
 
 Required config files (templates already in this repo):
@@ -107,9 +107,6 @@ Add a GitHub issue and roadmap entry for any missing tests (Google Test / Catch2
 
 ### Step 5 — Branch Protection
 ```bash
-# Make repo public
-gh repo edit --visibility public
-
 # Branch protection on main is configured by new-project.sh (strict; required checks: Secret Scan, Build & Test).
 # To re-apply, reuse the `gh api .../branches/main/protection` call in new-project.sh.
 ```

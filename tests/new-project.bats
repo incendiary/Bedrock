@@ -164,3 +164,14 @@ check_lang() {
         ! git -C demo-proj check-ignore -q --no-index .env.example || { echo "$lang: .env.example ignored"; return 1; }
     done
 }
+
+@test "documented commands point at real paths and work on a stock Mac" {
+    run_np csharp demo-proj
+    [ -d "demo-proj/$(sed -n 's/.*secrets\.sh run dotnet run --project \([^ ]*\).*/\1/p' demo-proj/README.md)" ]
+    [ -d "demo-proj/$(sed -n 's/^dotnet run --project \([^ ]*\).*/\1/p' demo-proj/README.md)" ]
+    cd "$REPO_ROOT"
+    run grep -rnE 'src/\*\*|gh repo edit --visibility|(^|[^3a-z])python -m venv|^ *pre-commit run|(^|")  *pip install pre-commit' \
+        --include=README.md --include=CLAUDE.md --include=new-project.sh .
+    echo "$output"
+    [ -z "$output" ]
+}

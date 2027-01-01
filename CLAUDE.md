@@ -32,7 +32,7 @@ Use a project-local venv (`.venv/`, git-excluded). Do not install anything syste
 ```bash
 bash local-ci.sh --list       # which workflow steps are runnable locally (skill: local-ci)
 bash -n new-project.sh && shellcheck new-project.sh
-pre-commit run --all-files
+SKIP=no-commit-to-branch pre-commit run --all-files
 ```
 
 Steps marked CI-only (secrets, GitHub context) are unverified until CI runs. Say so in the PR.

@@ -69,9 +69,9 @@ Set up if not already present:
 dotnet format --verify-no-changes
 
 # Install pre-commit and detect-secrets
-pip install pre-commit==4.7.0 detect-secrets==1.5.0
+brew install pre-commit
 pre-commit install
-pre-commit run --all-files
+SKIP=no-commit-to-branch pre-commit run --all-files
 ```
 
 Required config files (templates already in this repo):
@@ -99,9 +99,6 @@ Add a GitHub issue and roadmap entry for any missing tests.
 
 ### Step 5 — Branch Protection
 ```bash
-# Make repo public
-gh repo edit --visibility public
-
 # Branch protection on main is configured by new-project.sh (strict; required checks: Secret Scan, Build & Test).
 # To re-apply, reuse the `gh api .../branches/main/protection` call in new-project.sh.
 ```

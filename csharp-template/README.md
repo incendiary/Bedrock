@@ -18,7 +18,7 @@ dotnet restore
 dotnet build
 
 # Install pre-commit hooks
-pip install pre-commit
+brew install pre-commit   # or: pipx install pre-commit
 pre-commit install
 ```
 
@@ -33,7 +33,7 @@ pre-commit install
 
 ```bash
 # TODO: add usage examples
-dotnet run --project src/PROJECT_NAME
+dotnet run --project src
 ```
 
 ---
@@ -69,7 +69,7 @@ dotnet format --verify-no-changes
 dotnet test
 
 # Run all pre-commit hooks manually
-pre-commit run --all-files
+SKIP=no-commit-to-branch pre-commit run --all-files
 ```
 
 ---

@@ -16,9 +16,9 @@ Audience:        [e.g. developers, homebrewers, red teamers]
 ### Priority Zero — Secret Scan
 ```bash
 npm audit
-pre-commit run gitleaks --all-files
+SKIP=no-commit-to-branch pre-commit run gitleaks --all-files
 # TruffleHog and detect-secrets run via pre-commit
-pre-commit run --all-files
+SKIP=no-commit-to-branch pre-commit run --all-files
 ```
 - No credentials, API keys, tokens, or internal IPs in source
 - No absolute local filesystem paths (home directory references) committed
@@ -44,7 +44,7 @@ npm run lint
 ### Step 3 — Tooling
 ```bash
 pre-commit install
-pre-commit run --all-files
+SKIP=no-commit-to-branch pre-commit run --all-files
 ```
 - Pre-commit hooks installed and all checks pass
 - CI pipeline (`.github/workflows/ci.yml`) green on a clean push
