@@ -22,6 +22,11 @@ required_checks() {
     sed -n "s/^ *$1) *REQUIRED_CHECKS='\(.*\)' *;;.*/\1/p" "$REPO_ROOT/new-project.sh"
 }
 
+# refute CMD: fail if CMD succeeds. A bare "! CMD" is not enforced by bats mid-test.
+refute() {
+    if "$@"; then return 1; fi
+}
+
 run_np() {
     run bash "$REPO_ROOT/new-project.sh" "$@" <<< "n"
 }
@@ -115,8 +120,8 @@ check_lang() {
         GH_STUB_USER=someone run_np "$lang" demo-proj
         [ "$status" -eq 0 ]
         grep -q "^repo create someone/demo-proj" "$GH_STUB_LOG"
-        ! grep -q "GITHUB_USER" demo-proj/README.md
-        ! grep -q "incendiary" demo-proj/README.md
+        refute grep -q "GITHUB_USER" demo-proj/README.md
+        refute grep -q "incendiary" demo-proj/README.md
     done
 }
 
@@ -125,7 +130,7 @@ check_lang() {
     run_np python demo-proj
     [ "$status" -eq 0 ]
     [ ! -e demo-proj/.secrets.baseline ]
-    ! grep -rq -e '--baseline' -e 'scan > .secrets.baseline' demo-proj
+    refute grep -rq -e '--baseline' -e 'scan > .secrets.baseline' demo-proj
     [[ "$output" != *"scan > .secrets.baseline"* ]]
     printf 'key = "%s%s"\n' AKIA Q3EXAMPLEKEY7Z2A >demo-proj/planted.py
     run detect-secrets-hook demo-proj/planted.py
@@ -133,7 +138,7 @@ check_lang() {
 }
 
 @test "the audit prompts run only tools the project declares" {
-    ! grep -rq 'npx gitleaks' "$REPO_ROOT"/*-template
+    refute grep -rq 'npx gitleaks' "$REPO_ROOT"/*-template
 }
 
 @test "C++: CI builds and runs a test, and a failing test fails it" {
@@ -190,7 +195,7 @@ check_lang() {
         run_np "$lang" demo-proj
         [ "$status" -eq 0 ]
         grep -q "^PolyForm Noncommercial" demo-proj/LICENSE
-        ! grep -q -e "incendiary" -e "^Required Notice:" -e "paid licence" demo-proj/LICENSE demo-proj/README.md
+        refute grep -q -e "incendiary" -e "^Required Notice:" -e "paid licence" demo-proj/LICENSE demo-proj/README.md
     done
 }
 
@@ -207,7 +212,7 @@ check_lang() {
         run_np "$lang" demo-proj --no-licence
         [ "$status" -eq 0 ]
         [ ! -e demo-proj/LICENSE ]
-        ! git -C demo-proj grep -n -e 'LICENSE' -e 'PolyForm' -e '## License' -e '^license = '
+        refute git -C demo-proj grep -n -e 'LICENSE' -e 'PolyForm' -e '## License' -e '^license = '
         if [ "$lang" = node-spa ]; then
             python3 -c 'import json; json.load(open("demo-proj/package-lock.json")); json.load(open("demo-proj/package.json"))'
         fi
@@ -225,7 +230,7 @@ check_lang() {
     run_np python demo-proj
     [ "$status" -eq 1 ]
     [[ "$output" == *"already exists"* ]]
-    ! grep -q "^repo create" "$GH_STUB_LOG"
+    refute grep -q "^repo create" "$GH_STUB_LOG"
 }
 
 @test "a clone that starts on another branch still ends up on main" {
@@ -242,7 +247,7 @@ check_lang() {
     run bash ./new-project.sh python demo-proj <<< "n"
     [ "$status" -eq 1 ]
     [[ "$output" == *"outside the Bedrock folder"* ]]
-    ! grep -q "^repo create" "$GH_STUB_LOG"
+    refute grep -q "^repo create" "$GH_STUB_LOG"
 }
 
 @test "node-spa: the server listens on this machine only unless HOST says otherwise" {
@@ -270,6 +275,6 @@ JS
     [ -f 2nd-Demo.tool/src/_2nd_demo_tool/main.py ]
     [ ! -e 2nd-Demo.tool/src/main.py ]
     [ ! -e 2nd-Demo.tool/src/__init__.py ]
-    ! git -C 2nd-Demo.tool grep -n -e PACKAGE_NAME -e 'src\.main'
+    refute git -C 2nd-Demo.tool grep -n -e PACKAGE_NAME -e 'src\.main'
     grep -q '^from _2nd_demo_tool.main import main' 2nd-Demo.tool/tests/test_main.py
 }
