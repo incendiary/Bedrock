@@ -219,3 +219,18 @@ check_lang() {
     [ "$status" -eq 1 ]
     [ ! -s "$GH_STUB_LOG" ]
 }
+
+@test "an existing local folder stops before any repo is created" {
+    mkdir demo-proj
+    run_np python demo-proj
+    [ "$status" -eq 1 ]
+    [[ "$output" == *"already exists"* ]]
+    ! grep -q "^repo create" "$GH_STUB_LOG"
+}
+
+@test "a clone that starts on another branch still ends up on main" {
+    GH_STUB_BRANCH=master run_np python demo-proj
+    [ "$status" -eq 0 ]
+    [ "$(git -C demo-proj branch --show-current)" = main ]
+    git -C "$GH_STUB_ORIGIN" rev-parse --verify main
+}

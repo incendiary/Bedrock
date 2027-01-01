@@ -99,6 +99,12 @@ substitute_placeholders() {
         done
 }
 
+# Check before creating anything on GitHub, so a failure leaves no empty repo behind
+if [[ -e "$REPO_NAME" ]]; then
+    echo "$(pwd)/$REPO_NAME already exists: nothing was created" >&2
+    exit 1
+fi
+
 echo "==> Creating GitHub repo: $GITHUB_USER/$REPO_NAME ($VISIBILITY)"
 gh repo create "$GITHUB_USER/$REPO_NAME" "$VISIBILITY"
 
@@ -136,6 +142,7 @@ substitute_placeholders "$REPO_NAME"
 echo "==> Setting up git"
 git add -A
 git commit -m "chore: initialise from $TEMPLATE_LANG template"
+git branch -M main
 git push origin main
 
 # After the initial commit: the hooks block commits to main
