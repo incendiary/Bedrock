@@ -99,7 +99,7 @@ elif shared_licence.exists():
 # pre-commit
 revs = {k: {} for k in PRE_COMMIT_REPOS}
 th_args = {}
-for lang, d in TEMPLATES.items():
+for lang, d in [("root", ".")] + list(TEMPLATES.items()):
     cfg = load_yaml(ROOT / d / ".pre-commit-config.yaml")
     if not cfg:
         continue
@@ -150,15 +150,20 @@ for lang, d in TEMPLATES.items():
 
 # new-project.sh REQUIRED_CHECKS vs job names
 script = (ROOT / "new-project.sh").read_text()
+checked = set()
 for m in re.finditer(r"^\s*([\w-]+)\)\s+REQUIRED_CHECKS='(\[.*?\])'", script, re.M):
     lang, checks = m.group(1), yaml.safe_load(m.group(2))
     if lang not in TEMPLATES:
         fail(f"new-project.sh: REQUIRED_CHECKS for unknown language '{lang}'")
         continue
+    checked.add(lang)
     for c in checks:
         if c not in jobs_by_lang[lang]:
             fail(f"new-project.sh: {lang} required check '{c}' is not a job name in "
                  f"{TEMPLATES[lang]}/ci.yml (jobs: {sorted(n for n in jobs_by_lang[lang] if n)})")
+
+for lang in sorted(set(TEMPLATES) - checked):
+    fail(f"new-project.sh: no required checks found for {lang}")
 
 if violations:
     print(f"{len(violations)} conformance violation(s):")
