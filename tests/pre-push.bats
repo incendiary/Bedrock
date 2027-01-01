@@ -75,3 +75,12 @@ gate() {
     echo "$output"
     [ "$status" -eq 0 ]
 }
+
+@test "a missing tool is not counted as a pass, and fails in CI" {
+    workflow '      - run: no-such-tool-here'
+    gate
+    [ "$status" -eq 0 ]
+    [[ "$output" == *"0 CI step(s) passed"* ]]
+    CI=true gate
+    [ "$status" -ne 0 ]
+}

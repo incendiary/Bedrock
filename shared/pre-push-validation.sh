@@ -25,7 +25,7 @@ HOOK
 fi
 
 python3 - <<'PY'
-import re, subprocess, sys
+import os, re, subprocess, sys
 try:
     import yaml
 except ImportError:
@@ -66,8 +66,9 @@ for job in workflow["jobs"].values():
             cwd = cwd or scope.get("defaults", {}).get("run", {}).get("working-directory")
         print("==> %s" % name, flush=True)
         rc = subprocess.run(["bash", "-e", "-c", script], cwd=cwd).returncode
-        if rc == 127:
+        if rc == 127 and not os.environ.get("CI"):
             print("    skipped: tool not installed locally")
+            continue
         elif rc:
             sys.exit("FAILED (exit %d): fix before pushing, or git push --no-verify" % rc)
         ran += 1

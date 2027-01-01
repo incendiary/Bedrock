@@ -107,6 +107,7 @@ jobs:
             python)   pip install --quiet -e ".[dev]" ;;
             node-spa) npm ci ;;
             csharp)   dotnet restore ;;
+            iac)      pip install --quiet checkov==3.3.29 ;;
             cpp)      sudo apt-get update && sudo apt-get install -y cmake clang clang-format clang-tidy ;;
           esac
 
