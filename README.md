@@ -1,33 +1,44 @@
 # Bedrock
 
-One command from an empty GitHub repo to a hardened, production-ready project — secret scanning wired in, branch protection configured, CI running, before you write a single line of application code.
+One command from an empty GitHub repo to a hardened, production-ready project — secret scanning wired in, CI running, branch protection requested, before you write a single line of application code.
 
-Most project templates give you a file layout. Bedrock gives you a security posture. Three-layer secret scanning (pattern matching + verified credential detection + entropy baseline), formatting enforcement, CI pipelines, Dependabot, and branch protection are all configured out of the box by `new-project.sh` — consistently, across Python, C#, C++, Node/SPA, and IaC. The same security standard applies regardless of which language you reach for.
+Most project templates give you a file layout. Bedrock gives you a security posture. Three-layer secret scanning (pattern matching + verified credential detection + entropy scanning), formatting enforcement, CI pipelines, and Dependabot are all configured out of the box by `new-project.sh`, which also requests branch protection — consistently, across Python, C#, C++, Node/SPA, and IaC. The same security standard applies regardless of which language you reach for.
 
 ---
 
 ## Quickstart
 
+You need:
+
+- `bash` and `git`
+- `python3` 3.11 or later, for the `python` template
+- [GitHub CLI](https://cli.github.com/) (`gh`), signed in with `gh auth login`
+- [pre-commit](https://pre-commit.com/) (`brew install pre-commit`), for the secret-scanning hooks
+
+The new repo goes under your `gh` account. Set `BEDROCK_GITHUB_USER` to use another account or an organisation.
+
 ```bash
 # Clone this repo once
-git clone git@github.com:incendiary/Bedrock.git
-cd Bedrock
+git clone git@github.com:incendiary/Bedrock.git ~/Bedrock
 
-# Spin up a new project
-./new-project.sh <language> <repo-name>
+# Spin up a new project, from the folder it should go in (not inside Bedrock)
+cd ~/projects
+~/Bedrock/new-project.sh <language> <repo-name>
 ```
 
 ### Examples
 
 ```bash
-./new-project.sh python    my-python-tool
-./new-project.sh csharp    SharpLoader
-./new-project.sh cpp       exploit-helper
-./new-project.sh node-spa  HopStock --public
-./new-project.sh iac       my-terraform-range
+~/Bedrock/new-project.sh python    my-python-tool
+~/Bedrock/new-project.sh csharp    SharpLoader
+~/Bedrock/new-project.sh cpp       exploit-helper
+~/Bedrock/new-project.sh node-spa  HopStock --public
+~/Bedrock/new-project.sh iac       my-terraform-range
 ```
 
 The script creates a private GitHub repo under your account, seeds it from the right template, and pushes the initial commit. It then prints the exact next steps for that language.
+
+GitHub refuses branch protection on private repos without a paid plan. The script then prints a warning and carries on.
 
 ---
 
@@ -39,14 +50,13 @@ The script creates a private GitHub repo under your account, seeds it from the r
 | `.pre-commit-config.yaml` | gitleaks · TruffleHog · detect-secrets · language formatter |
 | `.github/workflows/ci.yml` | Build, test, lint, secret scan on push/PR |
 | `.github/dependabot.yml` | Weekly Dependabot updates for packages + Actions |
-| `.gitleaks.toml` | Gitleaks config: plain-text password rules and a `.secrets.baseline` allowlist |
+| `.gitleaks.toml` | Gitleaks config: plain-text password rules |
 | `secrets.sh`, `secrets.list` | Read secrets from the environment or the macOS keychain (see [Secrets](#secrets)) |
-| `.secrets.baseline` | detect-secrets baseline (committed; regenerate after adding code) |
 | `.gitignore` | Comprehensive ignores for the language |
-| `LICENSE` | PolyForm Noncommercial 1.0.0; commercial use needs a paid licence (see the file) |
+| `LICENSE` | PolyForm Noncommercial 1.0.0, without a copyright notice (see [Licence](#licence)) |
 | `pre-push-validation.sh` | Runs the steps in your `ci.yml` locally before you push; `bash pre-push-validation.sh --install-hook` installs it (chains any existing pre-push hook) |
 | `README.md` | Project README with roadmap table |
-| `pyproject.toml` | Python: Ruff, isort, detect-secrets config |
+| `pyproject.toml` | Python: Ruff and isort config |
 | `.editorconfig` | C#: Microsoft conventions + naming/compiler warnings |
 | `.clang-format` | C++: Google-based style, 100-char columns |
 | `.clang-tidy` | C++: Core Guidelines + modernize checks |
@@ -70,7 +80,7 @@ Each generated README contains a seven-item roadmap. Bedrock wires up four of th
 | 1 | Secret scan — gitleaks + TruffleHog + detect-secrets (pre-commit + CI) |
 | 2 | Dependency audit — Dependabot (packages + Actions, weekly) |
 | 4 | Tooling — language formatter, pre-commit hooks, CI pipeline |
-| 7 | Branch protection — force-push blocked, required CI checks on main |
+| 7 | Branch protection: force-push blocked, required CI checks on main (public repos, or a paid GitHub plan) |
 
 **Completed by you after generating:**
 
@@ -91,13 +101,24 @@ Generated projects keep secret values out of the repo:
 - **Terraform** reads `TF_VAR_*` through `secrets.sh run`. **Ansible** variables are committed encrypted with Ansible Vault, whose password comes from `secrets.sh`.
 - **Before a commit**, gitleaks blocks plain-text passwords. Its default rules look for high-entropy strings and miss passwords people choose, so each template adds rules for them. detect-secrets runs as a second check. `new-project.sh` installs the hooks if `pre-commit` is available, and warns if it is not.
 
-Known gaps: passwords under six characters, and passwords in XML attributes.
+Known gaps, so do not rely on the scanners alone: passwords under six characters; passwords in XML attributes; quoted passwords that contain spaces, or start with `$`, `<` or `%`; unquoted values that contain a quote, or start with one of `# $ < > | & ! ( [ % {`; unquoted passphrases whose first word is under six characters; and `ENV NAME value` in a Dockerfile (a space instead of `=`).
 
 ---
 
 ## Using CLAUDE.md
 
 After running `new-project.sh`, open the project in Claude Code. The `CLAUDE.md` in the project root will be loaded automatically. Fill in the four context fields at the top (Type, Authorization, Release intent, Audience), then tell Claude to start the audit.
+
+---
+
+## Licence
+
+Bedrock is licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE). Commercial use of Bedrock needs a paid licence (see the file). Projects made from these templates with `new-project.sh` are not bound by Bedrock's PolyForm Noncommercial licence.
+
+A generated project gets the PolyForm Noncommercial terms by default, with no copyright notice:
+
+- `--owner-notice "Name <contact>"` adds your own notice.
+- `--no-licence` ships no licence file and no licence wording.
 
 ---
 
@@ -120,9 +141,11 @@ After running `new-project.sh`, open the project in Claude Code. The `CLAUDE.md`
 ```bash
 git clone git@github.com:incendiary/Bedrock.git
 cd Bedrock
-pip install pre-commit
+brew install pre-commit   # or: pipx install pre-commit
 pre-commit install
 ```
+
+Files every project gets (gitleaks rules, `secrets.sh`, the pre-push script, the licence) live once in `shared/`.
 
 **Universality rule:** any security or tooling addition must be applied consistently across:
 - All five template `.pre-commit-config.yaml` files
@@ -135,7 +158,8 @@ If you add a tool in one place, add it everywhere before committing.
 The rule is enforced, not just stated:
 
 ```bash
-pip install pyyaml
+python3 -m venv .venv && source .venv/bin/activate
+pip install pyyaml==6.0.2 detect-secrets==1.5.0
 python scripts/check-conformance.py     # templates agree on hooks, scan jobs, check names, pre-push script
 npm install --no-save bats@1.11.0 && npx bats tests/   # new-project.sh against a stubbed gh; secret rules (needs gitleaks)
 ```

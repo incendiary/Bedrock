@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Stub for the macOS keychain tool, so tests never read or write a real keychain.
+echo "security $*" >> "${GH_STUB_LOG:-/dev/null}"
+exit 44

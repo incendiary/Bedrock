@@ -59,22 +59,19 @@ Set up if not already present:
 
 ```bash
 # Install tooling
+python3 -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"   # tool versions are pinned in pyproject.toml
 
 # Initialise pre-commit
 pre-commit install
-pre-commit run --all-files
-
-# Generate secrets baseline (commit this file — it tracks known findings)
-detect-secrets scan > .secrets.baseline
+SKIP=no-commit-to-branch pre-commit run --all-files
 ```
 
 Required config files (templates already in this repo):
 - `pyproject.toml` — Ruff, isort config
 - `.pre-commit-config.yaml` — gitleaks, trufflehog, ruff, isort, detect-secrets hooks
 - `.github/workflows/ci.yml` — lint + test + secret-scan on push/PR
-- `.gitleaks.toml` — gitleaks config with `.secrets.baseline` allowlist
-- `.secrets.baseline` — detect-secrets known-findings baseline (committed, not ignored)
+- `.gitleaks.toml` — gitleaks config with plain-text password rules
 
 Add a GitHub issue and roadmap entry for any missing tests.
 
@@ -95,9 +92,6 @@ Add a GitHub issue and roadmap entry for any missing tests.
 
 ### Step 5 — Branch Protection
 ```bash
-# Make repo public
-gh repo edit --visibility public
-
 # Branch protection on main is configured by new-project.sh (strict; required checks: Secret Scan, Lint, Test).
 # To re-apply, reuse the `gh api .../branches/main/protection` call in new-project.sh.
 ```
@@ -122,5 +116,5 @@ gh release create v1.0.0 --title "Public release" --notes "All steps complete, b
 - Use `.venv` — never install packages system-wide
 
 ```bash
-python -m venv .venv && source .venv/bin/activate
+python3 -m venv .venv && source .venv/bin/activate
 ```

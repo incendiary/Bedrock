@@ -5,6 +5,8 @@ import { dirname, join } from 'path';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const app = express();
 const PORT = process.env.PORT || 3000;
+// Loopback only by default: /uploads has no sign-in. Set HOST=0.0.0.0 to expose the server.
+const HOST = process.env.HOST || '127.0.0.1';
 
 app.use(express.json());
 
@@ -26,6 +28,6 @@ app.get('*', (_req, res) => {
   res.sendFile(join(__dirname, '../public/index.html'));
 });
 
-app.listen(PORT, () => {
+app.listen(PORT, HOST, () => {
   console.log(`PROJECT_NAME server running on http://localhost:${PORT}`);
 });

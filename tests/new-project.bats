@@ -22,6 +22,11 @@ required_checks() {
     sed -n "s/^ *$1) *REQUIRED_CHECKS='\(.*\)' *;;.*/\1/p" "$REPO_ROOT/new-project.sh"
 }
 
+# refute CMD: fail if CMD succeeds. A bare "! CMD" is not enforced by bats mid-test.
+refute() {
+    if "$@"; then return 1; fi
+}
+
 run_np() {
     run bash "$REPO_ROOT/new-project.sh" "$@" <<< "n"
 }
@@ -79,7 +84,7 @@ check_lang() {
         [ "$status" -eq 0 ]
         git -C demo-proj ls-files --error-unmatch secrets.list
         [[ "$(git -C demo-proj ls-files -s secrets.sh)" == 100755* ]]
-        grep -q '^SERVICE="demo-proj"' demo-proj/secrets.sh
+        grep -q '^_sh_service="demo-proj"' demo-proj/secrets.sh
     done
 }
 
@@ -98,4 +103,206 @@ check_lang() {
     run_np cobol demo-proj
     [ "$status" -eq 1 ]
     [ ! -s "$GH_STUB_LOG" ]
+}
+
+@test "a refused branch protection call warns and carries on with hooks installed" {
+    GH_STUB_PROTECT_FAIL=1 run_np python demo-proj
+    [ "$status" -eq 0 ]
+    grep -q "^pre-commit install" "$GH_STUB_LOG"
+    [[ "$output" == *"WARNING: branch protection is NOT enabled"* ]]
+    [[ "$output" == *"Then drop your code into src/"* ]]
+}
+
+@test "another user's project names them, not the template author" {
+    for lang in python csharp cpp node-spa iac; do
+        rm -rf demo-proj "$GH_STUB_ORIGIN"
+        git init -q --bare -b main "$GH_STUB_ORIGIN"
+        GH_STUB_USER=someone run_np "$lang" demo-proj
+        [ "$status" -eq 0 ]
+        grep -q "^repo create someone/demo-proj" "$GH_STUB_LOG"
+        refute grep -q "GITHUB_USER" demo-proj/README.md
+        refute grep -q "incendiary" demo-proj/README.md
+    done
+}
+
+@test "a planted secret fails detect-secrets, and nothing says to approve it into a baseline" {
+    command -v detect-secrets-hook >/dev/null || skip "detect-secrets not installed"
+    run_np python demo-proj
+    [ "$status" -eq 0 ]
+    [ ! -e demo-proj/.secrets.baseline ]
+    refute grep -rq -e '--baseline' -e 'scan > .secrets.baseline' demo-proj
+    [[ "$output" != *"scan > .secrets.baseline"* ]]
+    printf 'key = "%s%s"\n' AKIA Q3EXAMPLEKEY7Z2A >demo-proj/planted.py
+    run detect-secrets-hook demo-proj/planted.py
+    [ "$status" -eq 1 ]
+}
+
+@test "the audit prompts run only tools the project declares" {
+    refute grep -rq 'npx gitleaks' "$REPO_ROOT"/*-template
+}
+
+@test "C++: CI builds and runs a test, and a failing test fails it" {
+    command -v cmake >/dev/null || skip "cmake not installed"
+    run_np cpp demo-proj
+    [ "$status" -eq 0 ]
+    grep -q 'DBUILD_TESTS=ON' demo-proj/.github/workflows/ci.yml
+    grep -q -- '--no-tests=error' demo-proj/.github/workflows/ci.yml
+    cd demo-proj
+    cmake -B build -DBUILD_TESTS=ON >/dev/null
+    cmake --build build >/dev/null
+    ctest --test-dir build --no-tests=error
+    sed -i.bak 's/Hello from/Goodbye from/' src/main.cpp
+    cmake --build build >/dev/null
+    run ctest --test-dir build --no-tests=error
+    [ "$status" -ne 0 ]
+}
+
+@test "environment and key files are ignored in every project" {
+    for lang in python csharp cpp node-spa iac; do
+        rm -rf demo-proj "$GH_STUB_ORIGIN"
+        git init -q --bare -b main "$GH_STUB_ORIGIN"
+        run_np "$lang" demo-proj
+        [ "$status" -eq 0 ]
+        for f in .env .env.local .env.production prod.env server.pem server.key; do
+            git -C demo-proj check-ignore -q --no-index "$f" || { echo "$lang: $f not ignored"; return 1; }
+        done
+        ! git -C demo-proj check-ignore -q --no-index .env.example || { echo "$lang: .env.example ignored"; return 1; }
+    done
+}
+
+@test "documented commands point at real paths and work on a stock Mac" {
+    run_np csharp demo-proj
+    [ -d "demo-proj/$(sed -n 's/.*secrets\.sh run dotnet run --project \([^ ]*\).*/\1/p' demo-proj/README.md)" ]
+    [ -d "demo-proj/$(sed -n 's/^dotnet run --project \([^ ]*\).*/\1/p' demo-proj/README.md)" ]
+    cd "$REPO_ROOT"
+    run grep -rnE 'src/\*\*|gh repo edit --visibility|(^|[^3a-z])python -m venv|^ *pre-commit run|(^|")  *pip install pre-commit' \
+        --include=README.md --include=CLAUDE.md --include=new-project.sh .
+    echo "$output"
+    [ -z "$output" ]
+}
+
+@test "an unknown option stops before any repo is created" {
+    run_np python demo-proj --pubic
+    [ "$status" -eq 1 ]
+    [[ "$output" == *"Unknown option: --pubic"* ]]
+    [ ! -s "$GH_STUB_LOG" ]
+}
+
+@test "licence: included by default with nobody's copyright notice" {
+    for lang in python csharp cpp node-spa iac; do
+        rm -rf demo-proj "$GH_STUB_ORIGIN"
+        git init -q --bare -b main "$GH_STUB_ORIGIN"
+        run_np "$lang" demo-proj
+        [ "$status" -eq 0 ]
+        grep -q "^PolyForm Noncommercial" demo-proj/LICENSE
+        refute grep -q -e "incendiary" -e "^Required Notice:" -e "paid licence" demo-proj/LICENSE demo-proj/README.md
+    done
+}
+
+@test "licence: --owner-notice adds the given name" {
+    run_np python demo-proj --owner-notice 'A & B / C <a@example.com>'
+    [ "$status" -eq 0 ]
+    grep -qx "Required Notice: Copyright $(date +%Y) A & B / C <a@example.com>" demo-proj/LICENSE
+}
+
+@test "licence: --no-licence leaves no licence file or reference" {
+    for lang in python csharp cpp node-spa iac; do
+        rm -rf demo-proj "$GH_STUB_ORIGIN"
+        git init -q --bare -b main "$GH_STUB_ORIGIN"
+        run_np "$lang" demo-proj --no-licence
+        [ "$status" -eq 0 ]
+        [ ! -e demo-proj/LICENSE ]
+        refute git -C demo-proj grep -n -e 'LICENSE' -e 'PolyForm' -e '## License' -e '^license = '
+        if [ "$lang" = node-spa ]; then
+            python3 -c 'import json; json.load(open("demo-proj/package-lock.json")); json.load(open("demo-proj/package.json"))'
+        fi
+    done
+}
+
+@test "licence: --owner-notice with --no-licence is refused before any gh call" {
+    run_np python demo-proj --no-licence --owner-notice 'A'
+    [ "$status" -eq 1 ]
+    [ ! -s "$GH_STUB_LOG" ]
+}
+
+@test "an existing local folder stops before any repo is created" {
+    mkdir demo-proj
+    run_np python demo-proj
+    [ "$status" -eq 1 ]
+    [[ "$output" == *"already exists"* ]]
+    refute grep -q "^repo create" "$GH_STUB_LOG"
+}
+
+@test "a clone that starts on another branch still ends up on main" {
+    GH_STUB_BRANCH=master run_np python demo-proj
+    [ "$status" -eq 0 ]
+    [ "$(git -C demo-proj branch --show-current)" = main ]
+    git -C "$GH_STUB_ORIGIN" rev-parse --verify main
+}
+
+@test "running inside the Bedrock checkout is refused" {
+    mkdir bed
+    cp -R "$REPO_ROOT/new-project.sh" "$REPO_ROOT/shared" "$REPO_ROOT/python-template" bed/
+    cd bed
+    run bash ./new-project.sh python demo-proj <<< "n"
+    [ "$status" -eq 1 ]
+    [[ "$output" == *"outside the Bedrock folder"* ]]
+    refute grep -q "^repo create" "$GH_STUB_LOG"
+}
+
+@test "node-spa: the server listens on this machine only unless HOST says otherwise" {
+    command -v node >/dev/null || skip "node not installed"
+    run_np node-spa demo-proj
+    [ "$status" -eq 0 ]
+    # a stand-in express that reports where it was asked to listen, so nothing opens a port
+    mkdir -p demo-proj/node_modules/express
+    echo '{"name":"express","type":"module","exports":"./index.js"}' >demo-proj/node_modules/express/package.json
+    cat >demo-proj/node_modules/express/index.js <<'JS'
+export default function express() {
+  return { use() {}, get() {}, listen: (port, host) => console.log(`host=${typeof host === 'string' ? host : 'all'}`) };
+}
+express.json = express.static = () => {};
+JS
+    run env -u HOST node demo-proj/server/src/index.js
+    [[ "$output" == *"host=127.0.0.1"* ]]
+    HOST=0.0.0.0 run node demo-proj/server/src/index.js
+    [[ "$output" == *"host=0.0.0.0"* ]]
+}
+
+@test "python: the code lives in a package named after the project" {
+    run_np python 2nd-Demo.tool
+    [ "$status" -eq 0 ]
+    [ -f 2nd-Demo.tool/src/_2nd_demo_tool/main.py ]
+    [ ! -e 2nd-Demo.tool/src/main.py ]
+    [ ! -e 2nd-Demo.tool/src/__init__.py ]
+    refute git -C 2nd-Demo.tool grep -n -e PACKAGE_NAME -e 'src\.main'
+    grep -q '^from _2nd_demo_tool.main import main' 2nd-Demo.tool/tests/test_main.py
+}
+
+@test "names that would give a broken project are refused before any repo is created" {
+    for pair in python:lambda python:platform python:tests python:pytest cpp:test; do
+        run_np "${pair%:*}" "${pair#*:}"
+        [ "$status" -eq 1 ] || { echo "$pair accepted"; return 1; }
+        [[ "$output" == *"choose another name"* ]]
+    done
+    refute grep -q "^repo create" "$GH_STUB_LOG"
+}
+
+@test "a managed-user login with an underscore is accepted" {
+    GH_STUB_USER=jo_acme run_np python demo-proj
+    [ "$status" -eq 0 ]
+}
+
+@test "python: a missing or old python3 says so, and test tool names are refused" {
+    mkdir "$BATS_TEST_TMPDIR/oldpy"
+    printf '#!/bin/sh\nexit 1\n' >"$BATS_TEST_TMPDIR/oldpy/python3"
+    chmod +x "$BATS_TEST_TMPDIR/oldpy/python3"
+    PATH="$BATS_TEST_TMPDIR/oldpy:$PATH" run_np python demo-proj
+    [ "$status" -eq 1 ]
+    [[ "$output" == *"needs python3 3.11 or later"* ]]
+    for name in coverage pytest-cov pluggy iniconfig pygments; do
+        run_np python "$name"
+        [[ "$output" == *"choose another name"* ]] || { echo "$name accepted"; return 1; }
+    done
+    refute grep -q "^repo create" "$GH_STUB_LOG"
 }

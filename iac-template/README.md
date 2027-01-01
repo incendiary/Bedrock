@@ -73,7 +73,7 @@ terraform apply tfplan
 
 ```bash
 pre-commit install
-pre-commit run --all-files
+SKIP=no-commit-to-branch pre-commit run --all-files
 ```
 
 Checkov runs in advisory mode: it reports findings but does not fail the build,
@@ -82,7 +82,7 @@ services by design.
 
 ## License
 
-This project is licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE). Commercial use needs a paid licence (see LICENSE).
+This project is licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE).
 
 ---
 

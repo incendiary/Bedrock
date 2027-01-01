@@ -8,7 +8,7 @@
 
 ```bash
 # Clone and enter
-git clone git@github.com:incendiary/PROJECT_NAME.git
+git clone git@github.com:GITHUB_USER/PROJECT_NAME.git
 cd PROJECT_NAME
 
 # Restore NuGet packages
@@ -18,7 +18,7 @@ dotnet restore
 dotnet build
 
 # Install pre-commit hooks
-pip install pre-commit
+brew install pre-commit   # or: pipx install pre-commit
 pre-commit install
 ```
 
@@ -33,7 +33,7 @@ pre-commit install
 
 ```bash
 # TODO: add usage examples
-dotnet run --project src/PROJECT_NAME
+dotnet run --project src
 ```
 
 ---
@@ -69,7 +69,7 @@ dotnet format --verify-no-changes
 dotnet test
 
 # Run all pre-commit hooks manually
-pre-commit run --all-files
+SKIP=no-commit-to-branch pre-commit run --all-files
 ```
 
 ---
@@ -84,7 +84,7 @@ pre-commit run --all-files
 | [#4](../../issues/4) | ✅ Done | Tooling — dotnet format, editorconfig, pre-commit, CI pipeline |
 | [#5](../../issues/5) | ⬜ Todo | Tests — add unit/integration test coverage |
 | [#6](../../issues/6) | ⬜ Todo | Documentation — fill in description + usage above |
-| [#7](../../issues/7) | ✅ Done | Branch protection — force-push blocked, required CI checks on main |
+| [#7](../../issues/7) | ⚠️ Check | Branch protection: force-push blocked and CI checks required, if GitHub accepted it (private repos need a paid plan) |
 
 Status key: ⬜ Todo · 🔄 In Progress · ✅ Done
 
@@ -100,7 +100,7 @@ Status key: ⬜ Todo · 🔄 In Progress · ✅ Done
 
 ## License
 
-This project is licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE). Commercial use needs a paid licence (see LICENSE).
+This project is licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE).
 
 ---
 

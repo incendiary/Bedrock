@@ -8,7 +8,7 @@ TODO: Add a one-line description of this project.
 
 - Node.js ≥ 22.14
 - npm ≥ 10
-- [pre-commit](https://pre-commit.com/) (`pip install pre-commit`)
+- [pre-commit](https://pre-commit.com/) (`brew install pre-commit`)
 - [gitleaks](https://github.com/gitleaks/gitleaks)
 
 ---
@@ -16,14 +16,15 @@ TODO: Add a one-line description of this project.
 ## Setup
 
 ```bash
-git clone git@github.com:incendiary/REPO_NAME.git
+git clone git@github.com:GITHUB_USER/REPO_NAME.git
 cd REPO_NAME
 npm install
 pre-commit install
 npm run dev
 ```
 
-The Express server runs on `http://localhost:3000`.
+The Express server runs on `http://localhost:3000`. It listens on this machine only, because `/uploads`
+has no sign-in. Add authentication before you set `HOST=0.0.0.0`.
 The Vite dev server runs on `http://localhost:5173` and proxies `/api` to the Express server.
 
 ---
@@ -73,7 +74,7 @@ The pre-commit hook blocks plain-text passwords. If a finding is wrong, end the 
 |---------|-------------|
 | `npm run dev` | Start server + client in watch mode |
 | `npm run build` | Build Vue SPA to `server/public/` |
-| `npm run lint` | Run ESLint across `client/src/` |
+| `npm run lint` | Syntax-check the server, then run ESLint across server and client |
 | `npm run start` | Start production server (requires `npm run build` first) |
 
 ---
@@ -88,7 +89,7 @@ The pre-commit hook blocks plain-text passwords. If a finding is wrong, end the 
 | 4 | ✅ Done | Tooling (pre-commit hooks, CI pipeline) |
 | 5 | ⬜ Todo | Tests (add unit + integration tests) |
 | 6 | ⬜ Todo | Documentation (fill in description + usage above) |
-| 7 | ✅ Done | Branch protection (force-push blocked, required CI checks on main) |
+| 7 | ⚠️ Check | Branch protection: force-push blocked and CI checks required, if GitHub accepted it (private repos need a paid plan) |
 
 Status key: ⬜ Todo · 🔄 In Progress · ✅ Done
 
@@ -104,4 +105,4 @@ Status key: ⬜ Todo · 🔄 In Progress · ✅ Done
 
 ## License
 
-This project is licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE). Commercial use needs a paid licence (see LICENSE).
+This project is licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE).

@@ -7,8 +7,8 @@
 #   ./secrets.sh run COMMAND [ARGS]  run COMMAND with every name in secrets.list exported
 set -euo pipefail
 
-SERVICE="PROJECT_NAME"
-LIST="$(dirname "${BASH_SOURCE[0]}")/secrets.list"
+_sh_service="PROJECT_NAME"
+_sh_list="$(dirname "${BASH_SOURCE[0]}")/secrets.list"
 
 die() { echo "secrets.sh: $*" >&2; exit 1; }
 
@@ -18,10 +18,11 @@ check_name() {
 
 get() {
     check_name "$1"
-    if [ -n "${!1:-}" ]; then
-        printf '%s\n' "${!1}"
+    # printenv, not ${!1}: only the environment counts, never this script's own variables
+    if [ -n "$(printenv "$1")" ]; then
+        printenv "$1"
     else
-        security find-generic-password -s "$SERVICE" -a "$1" -w 2>/dev/null \
+        security find-generic-password -s "$_sh_service" -a "$1" -w 2>/dev/null \
             || die "$1 is not set: run ./secrets.sh set $1 (macOS), or export $1"
     fi
 }
@@ -45,27 +46,27 @@ set_secret() {
     hex="$(printf %s "$value" | xxd -p | tr -d '\n')"
     # `security -i` reads lines of at most 4096 bytes
     [ "${#hex}" -le 3600 ] || die "value is longer than 1800 characters: keep it in a file outside the repo"
-    printf 'add-generic-password -U -s "%s" -a "%s" -X %s\n' "$SERVICE" "$1" "$hex" \
+    printf 'add-generic-password -U -s "%s" -a "%s" -X %s\n' "$_sh_service" "$1" "$hex" \
         | security -i >/dev/null 2>&1 || die "could not write to the keychain"
-    echo "Stored $1 in the keychain for $SERVICE" >&2
+    echo "Stored $1 in the keychain for $_sh_service" >&2
 }
 
 run() {
-    local name value
-    while IFS= read -r name || [ -n "$name" ]; do
-        case "$name" in '' | '#'*) continue ;; esac
-        value="$(get "$name")"
-        export "$name=$value"
-    done < "$LIST"
+    local _sh_name _sh_value
+    while IFS= read -r _sh_name || [ -n "$_sh_name" ]; do
+        case "$_sh_name" in '' | '#'*) continue ;; esac
+        _sh_value="$(get "$_sh_name")"
+        export "$_sh_name=$_sh_value"
+    done < "$_sh_list"
     exec "$@"
 }
 
 [ $# -ge 2 ] || die "usage: ./secrets.sh set NAME | get NAME | run COMMAND [ARGS]"
-cmd="$1"
+_sh_cmd="$1"
 shift
-case "$cmd" in
+case "$_sh_cmd" in
     set) set_secret "$1" ;;
     get) get "$1" ;;
     run) run "$@" ;;
-    *) die "unknown command: $cmd" ;;
+    *) die "unknown command: $_sh_cmd" ;;
 esac

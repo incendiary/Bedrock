@@ -15,9 +15,9 @@ regexes = ['''^(?:\$|<|%|vault_)''', '''\$\{|\{\{''', '''^(?i:string|required|op
 
 [[rules]]
 id = "password-unquoted"
-description = "Unquoted plain-text password in a config, inventory, env or shell file"
-path = '''(?i)(?:\.(?:ini|cfg|conf|ya?ml|env|properties|sh)|(?:^|/)(?:hosts|inventory|\.env[^/]*))$'''
-regex = '''(?i)(?:password|passwd|passphrase|pwd|_pass)[ \t]*[=:][ \t]*([^\s"'#{$<>|&!(\[%][^\s"'#]{5,})'''
+description = "Unquoted plain-text password in a config, inventory, env, shell or Dockerfile"
+path = '''(?i)(?:\.(?:ini|cfg|conf|ya?ml|env|properties|sh)|(?:^|/)(?:hosts|inventory|\.env[^/]*|(?:[^/]*\.)?Dockerfile[^/]*))$'''
+regex = '''(?i)(?:password|passwd|passphrase|pwd|_pass)[ \t]*[=:][ \t]*([^\s"'#{$<>|&!(\[%][^\s"']{5,})'''
 tags = ["password"]
 [[rules.allowlists]]
 regexTarget = "secret"
@@ -26,7 +26,7 @@ regexes = ['''^vault_''', '''\$\{|\{\{''', '''^(?i:string|required|optional|prom
 [[rules]]
 id = "password-connection-string"
 description = "Plain-text password in a connection string"
-regex = '''(?i)(?:password|pwd)=([^;"'\s{}$<>]{6,});'''
+regex = '''(?i)(?:password|pwd)=([^;"'\s{}$<>]{6,})(?:;|["'])'''
 tags = ["password"]
 
 [[rules]]
@@ -35,8 +35,3 @@ description = "Terraform secret variable with a literal default"
 path = '''\.tf$'''
 regex = '''variable\s+"[^"]*(?:password|passwd|secret|token)[^"]*"\s*\{[^}]*?default\s*=\s*"([^"]{6,})"'''
 tags = ["password"]
-
-[allowlist]
-# .secrets.baseline stores SHA-1 hashes of known false-positive strings;
-# these hashes have enough entropy to trigger generic-api-key rules.
-paths = [".secrets.baseline"]

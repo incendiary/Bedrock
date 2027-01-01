@@ -22,10 +22,10 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y cmake ninja-build clang clang-format clang-tidy
+          sudo apt-get install -y cmake clang clang-format clang-tidy
 
       - name: Configure
-        run: cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DBUILD_TESTS=ON
 
       - name: Format check
         run: |
@@ -36,12 +36,12 @@ jobs:
         run: cmake --build build
 
       - name: Test
-        run: ctest --test-dir build --output-on-failure
+        run: ctest --test-dir build --output-on-failure --no-tests=error
 
-      - name: Secret baseline check
+      - name: detect-secrets
         run: |  # pragma: allowlist secret
           pip install detect-secrets==1.5.0
-          git ls-files -z | xargs -0 detect-secrets-hook --baseline .secrets.baseline
+          git ls-files -z | xargs -0 detect-secrets-hook
 
   secret-scan:
     name: Secret Scan
