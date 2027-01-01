@@ -33,6 +33,9 @@ planted() {
 @test "Python keyword argument" { planted a.py password-quoted "c = connect(host, password=\"$P\")"; }  # pragma: allowlist secret
 @test "JSON" { planted a.json password-quoted "{\"password\": \"$P\"}"; }  # pragma: allowlist secret
 @test "connection string" { planted appsettings.json password-connection-string "{\"d\": \"Server=db;Password=$P;\"}"; }  # pragma: allowlist secret
+@test "connection string ending in the password" { planted a.cs password-connection-string "cs = \"Server=db;User=a;Password=$P\""; }  # pragma: allowlist secret
+@test "Dockerfile ENV" { planted Dockerfile password-unquoted "ENV DB_PASSWORD=$P"; }  # pragma: allowlist secret
+@test "YAML value containing #" { planted d.yml password-unquoted "password: ab#$P"; }  # pragma: allowlist secret
 @test "Terraform variable default" {
     planted v.tf terraform-secret-default "variable \"db_password\" {
   default = \"$P\"
