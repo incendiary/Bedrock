@@ -337,3 +337,8 @@ JS
     [ ! -e REVIEW.md ] && [ ! -e ROADMAP.md ]
     ! git grep -n -e '\.\./\.\./issues' -e 'ROADMAP\.md' -e 'REVIEW\.md' -e 'local-ci\.sh' -e '`modules/`' -- . ':!tests'
 }
+
+@test "node-spa: no dependencies the code does not use" {
+    cd "$REPO_ROOT"
+    ! git grep -n -i -e 'multer' -e 'better-sqlite3' -e 'sqlite' -- node-spa-template/server node-spa-template/package-lock.json README.md
+}
