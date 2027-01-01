@@ -103,3 +103,13 @@ secrets_project() {
     [ "$status" -eq 0 ]
     [ "$output" = "mine,other" ]
 }
+
+@test "root config: an address that only starts like an allowed one is reported" {
+    mkdir p
+    cp "$REPO_ROOT/.gitleaks.toml" p/
+    printf 'host: 10.0.0.%s\n' 157 > p/a.yml
+    git -C p init -q && git -C p add -A
+    run bash -c 'cd p && gitleaks git --pre-commit --staged --redact --no-banner -v'
+    [ "$status" -eq 1 ]
+    [[ "$output" == *internal-ip-rfc1918* ]]
+}
