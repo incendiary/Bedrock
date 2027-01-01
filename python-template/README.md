@@ -78,7 +78,7 @@ SKIP=no-commit-to-branch pre-commit run --all-files
 | # | Status | Description |
 |---|--------|-------------|
 | [#1](../../issues/1) | ✅ Done | Secret scan — gitleaks + TruffleHog + detect-secrets (pre-commit + CI) |
-| [#2](../../issues/2) | ✅ Done | Dependency audit — Dependabot (pip + Actions, weekly) |
+| [#2](../../issues/2) | ✅ Done | Dependency audit — Dependabot (pip + Actions, monthly) |
 | [#3](../../issues/3) | ⬜ Todo | Code quality pass — dead code, duplication, control flow |
 | [#4](../../issues/4) | ✅ Done | Tooling — Ruff, isort, pre-commit, CI pipeline |
 | [#5](../../issues/5) | ⬜ Todo | Tests — add unit/integration test coverage |

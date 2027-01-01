@@ -47,14 +47,14 @@ pre-commit install
 SKIP=no-commit-to-branch pre-commit run --all-files
 ```
 - Pre-commit hooks installed and all checks pass
-- CI pipeline (`.github/workflows/ci.yml`) green on a clean push
+- CI pipeline (`.github/workflows/ci.yml`) green on a pull request
 - `npm run dev` starts both server and client without errors
 - `npm run build` produces a clean build in `server/public/`
 
 ### Step 4 — Documentation & Branch Protection
 - `README.md` has: description, prerequisites, setup steps, usage, roadmap
 - Sensitive engagement context removed from all docs and comments
-- Branch protection on `main` is configured by `new-project.sh` (strict; required checks: Secret Scan, Lint, Build)
+- Branch protection on `main` is configured by `new-project.sh` (strict; required checks: Checks, Build)
 
 ### Step 5 — Versioning
 Tag releases using semver. Suggested milestones:

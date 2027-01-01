@@ -70,7 +70,7 @@ SKIP=no-commit-to-branch pre-commit run --all-files
 Required config files (templates already in this repo):
 - `pyproject.toml` — Ruff, isort config
 - `.pre-commit-config.yaml` — gitleaks, trufflehog, ruff, isort, detect-secrets hooks
-- `.github/workflows/ci.yml` — lint + test + secret-scan on push/PR
+- `.github/workflows/ci.yml` — lint + test + secret-scan on pull requests and weekly
 - `.gitleaks.toml` — gitleaks config with plain-text password rules
 
 Add a GitHub issue and roadmap entry for any missing tests.
@@ -92,7 +92,7 @@ Add a GitHub issue and roadmap entry for any missing tests.
 
 ### Step 5 — Branch Protection
 ```bash
-# Branch protection on main is configured by new-project.sh (strict; required checks: Secret Scan, Lint, Test).
+# Branch protection on main is configured by new-project.sh (strict; required checks: Checks, Test).
 # To re-apply, reuse the `gh api .../branches/main/protection` call in new-project.sh.
 ```
 

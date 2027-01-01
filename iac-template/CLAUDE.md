@@ -58,8 +58,8 @@ SKIP=no-commit-to-branch pre-commit run --all-files
 
 Config files (templates already in this repo):
 - `.pre-commit-config.yaml` — gitleaks, trufflehog, terraform_fmt, terraform_validate, checkov, detect-secrets
-- `.github/workflows/ci.yml` — fmt, validate, advisory checkov, secret scan
-- `.github/dependabot.yml` — terraform + github-actions, weekly
+- `.github/workflows/ci.yml` — secret scans, fmt, validate, advisory checkov
+- `.github/dependabot.yml` — terraform + github-actions, monthly
 - `.gitignore` — state, tfvars, .terraform, AMI ids, credential material
 
 Checkov runs in advisory mode. Seeded vulnerabilities are expected findings and

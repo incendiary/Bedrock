@@ -48,8 +48,8 @@ GitHub refuses branch protection on private repos without a paid plan. The scrip
 |------|---------|
 | `CLAUDE.md` | Publication-readiness audit prompt — loads automatically in Claude Code |
 | `.pre-commit-config.yaml` | gitleaks · TruffleHog · detect-secrets · language formatter |
-| `.github/workflows/ci.yml` | Build, test, lint, secret scan on push/PR |
-| `.github/dependabot.yml` | Weekly Dependabot updates for packages + Actions |
+| `.github/workflows/ci.yml` | Secret scans, lint, build and test, on pull requests and weekly |
+| `.github/dependabot.yml` | Monthly grouped Dependabot updates for packages + Actions (major versions ignored) |
 | `.gitleaks.toml` | Gitleaks config: plain-text password rules |
 | `secrets.sh`, `secrets.list` | Read secrets from the environment or the macOS keychain (see [Secrets](#secrets)) |
 | `.gitignore` | Comprehensive ignores for the language |
@@ -78,7 +78,7 @@ Each generated README contains a seven-item roadmap. Bedrock wires up four of th
 | # | Item |
 |---|------|
 | 1 | Secret scan — gitleaks + TruffleHog + detect-secrets (pre-commit + CI) |
-| 2 | Dependency audit — Dependabot (packages + Actions, weekly) |
+| 2 | Dependency audit — Dependabot (packages + Actions, monthly) |
 | 4 | Tooling — language formatter, pre-commit hooks, CI pipeline |
 | 7 | Branch protection: force-push blocked, required CI checks on main (public repos, or a paid GitHub plan) |
 

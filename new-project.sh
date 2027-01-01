@@ -193,11 +193,11 @@ gh repo edit "$GITHUB_USER/$REPO_NAME" --default-branch main
 
 echo "==> Enabling branch protection on main"
 case "$TEMPLATE_LANG" in
-    python)   REQUIRED_CHECKS='["Secret Scan","Lint","Test"]' ;;
-    csharp)   REQUIRED_CHECKS='["Secret Scan","Build & Test"]' ;;
-    cpp)      REQUIRED_CHECKS='["Secret Scan","Build & Test"]' ;;
-    node-spa) REQUIRED_CHECKS='["Secret Scan","Lint","Build"]' ;;
-    iac)      REQUIRED_CHECKS='["Secret Scan","Validate"]' ;;
+    python)   REQUIRED_CHECKS='["Checks","Test"]' ;;
+    csharp)   REQUIRED_CHECKS='["Checks","Build & Test"]' ;;
+    cpp)      REQUIRED_CHECKS='["Checks","Build & Test"]' ;;
+    node-spa) REQUIRED_CHECKS='["Checks","Build"]' ;;
+    iac)      REQUIRED_CHECKS='["Checks"]' ;;
 esac
 
 if ! gh api "repos/$GITHUB_USER/$REPO_NAME/branches/main/protection" \

@@ -1,10 +1,11 @@
 name: CI
 
+# Runs on pull requests, and weekly so that new advisories and direct pushes to main get scanned.
 on:
-  push:
-    branches: [main]
   pull_request:
     branches: [main]
+  schedule:
+    - cron: "23 5 * * 1"
 
 # The gitleaks action reads PR commits via the API, which needs these grants on
 # private repositories. Without them the default token returns HTTP 403.
@@ -13,11 +14,29 @@ permissions:
   pull-requests: read
 
 jobs:
-  validate:
-    name: Validate templates
+  checks:
+    name: Checks
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+
+      # Pattern matching — fast local-style gate in CI
+      - uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # Verified credential detection — confirms live secrets via provider APIs
+      - name: TruffleHog OSS
+        uses: trufflesecurity/trufflehog@17456f8c7d042d8c82c9a8ca9e937231f9f42e26 # v3.95.2
+        with:
+          extra_args: --results=verified,unknown
+
+      - name: detect-secrets
+        run: |  # pragma: allowlist secret
+          pip install detect-secrets==1.5.0
+          git ls-files -z | xargs -0 detect-secrets-hook
 
       - name: Check shell script syntax
         run: bash -n new-project.sh
@@ -48,10 +67,6 @@ jobs:
             iac-template/.github/workflows/ci.yml \
             iac-template/.github/dependabot.yml
 
-      - name: detect-secrets
-        run: |  # pragma: allowlist secret
-          pip install detect-secrets==1.5.0
-          git ls-files -z | xargs -0 detect-secrets-hook
 
       - name: Test new-project.sh and secret handling (bats, stubbed gh)
         run: |
@@ -116,22 +131,3 @@ jobs:
         run: |
           cd "${{ runner.temp }}/proj"
           bash pre-push-validation.sh
-
-  secret-scan:
-    name: Secret Scan
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          fetch-depth: 0
-
-      # Pattern matching — fast local-style gate in CI
-      - uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      # Verified credential detection — confirms live secrets via provider APIs
-      - name: TruffleHog OSS
-        uses: trufflesecurity/trufflehog@17456f8c7d042d8c82c9a8ca9e937231f9f42e26 # v3.95.2
-        with:
-          extra_args: --results=verified,unknown

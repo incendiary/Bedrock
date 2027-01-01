@@ -85,7 +85,7 @@ Required config files (templates already in this repo):
 - `.clang-tidy` — enabled checks
 - `.pre-commit-config.yaml` — gitleaks, trufflehog, clang-format, detect-secrets hooks
 - `CMakeLists.txt` — build system
-- `.github/workflows/ci.yml` — build + test + format check + detect-secrets on push/PR
+- `.github/workflows/ci.yml` — secret scans, format check, build and test, on pull requests and weekly
 - `.gitleaks.toml` — gitleaks config with plain-text password rules
 
 Add a GitHub issue and roadmap entry for any missing tests (Google Test / Catch2 recommended).
@@ -107,7 +107,7 @@ Add a GitHub issue and roadmap entry for any missing tests (Google Test / Catch2
 
 ### Step 5 — Branch Protection
 ```bash
-# Branch protection on main is configured by new-project.sh (strict; required checks: Secret Scan, Build & Test).
+# Branch protection on main is configured by new-project.sh (strict; required checks: Checks, Build & Test).
 # To re-apply, reuse the `gh api .../branches/main/protection` call in new-project.sh.
 ```
 

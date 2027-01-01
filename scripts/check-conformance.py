@@ -119,19 +119,26 @@ for hid, by_lang in revs.items():
     all_equal(f"pre-commit rev for {hid}", by_lang)
 all_equal("pre-commit trufflehog args", th_args)
 
-# ci.yml
+# ci.yml: pull requests and a weekly run, one 'Checks' job that scans first, and no conditional steps
+SCAN_STEPS = 4  # checkout, gitleaks, TruffleHog, detect-secrets
 jobs_by_lang = {}
 secret_steps = {}
-for lang, d in TEMPLATES.items():
-    wf = load_yaml(ROOT / d / ".github/workflows/ci.yml")
-    jobs = (wf or {}).get("jobs", {})
+for lang, d in [("root", ".")] + list(TEMPLATES.items()):
+    label = f"{d}/.github/workflows/ci.yml"
+    wf = load_yaml(ROOT / d / ".github/workflows/ci.yml") or {}
+    triggers = set(wf.get(True) or {})  # YAML reads the key 'on' as True
+    if triggers != {"pull_request", "schedule"}:
+        fail(f"{label}: triggers must be pull_request and schedule, not {sorted(triggers)}")
+    jobs = wf.get("jobs", {})
     jobs_by_lang[lang] = {j.get("name") for j in jobs.values()}
-    scan = [j for j in jobs.values() if j.get("name") == "Secret Scan"]
-    if not scan:
-        fail(f"{d}/.github/workflows/ci.yml: no job named 'Secret Scan'")
-    else:
-        secret_steps[lang] = scan[0].get("steps")
-all_equal("Secret Scan job steps", secret_steps)
+    checks = [j for j in jobs.values() if j.get("name") == "Checks"]
+    if not checks:
+        fail(f"{label}: no job named 'Checks'")
+        continue
+    if "if" in checks[0] or any("if" in step for step in checks[0]["steps"]):
+        fail(f"{label}: the Checks job must not have conditions")
+    secret_steps[lang] = checks[0]["steps"][:SCAN_STEPS]
+all_equal("Checks job scan steps", secret_steps)
 
 # dependabot
 for lang, d in TEMPLATES.items():
