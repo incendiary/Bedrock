@@ -212,7 +212,8 @@ check_lang() {
         run_np "$lang" demo-proj --no-licence
         [ "$status" -eq 0 ]
         [ ! -e demo-proj/LICENSE ]
-        refute git -C demo-proj grep -n -e 'LICENSE' -e 'PolyForm' -e '## License' -e '^license = '
+        refute git -C demo-proj grep -n -w -e 'LICENSE' # -w: GITLEAKS_LICENSE in ci.yml is not a reference
+        refute git -C demo-proj grep -n -e 'PolyForm' -e '## License' -e '^license = '
         if [ "$lang" = node-spa ]; then
             python3 -c 'import json; json.load(open("demo-proj/package-lock.json")); json.load(open("demo-proj/package.json"))'
         fi
@@ -342,4 +343,18 @@ JS
 @test "node-spa: no dependencies the code does not use" {
     cd "$REPO_ROOT"
     refute git grep -n -i -e 'multer' -e 'better-sqlite3' -e 'sqlite' -- node-spa-template/server node-spa-template/package-lock.json README.md
+}
+
+@test "dependabot reaches the template workflows and leaves Ruff in step with its hook" {
+    cd "$REPO_ROOT"
+    for lang in python csharp cpp node-spa iac; do
+        grep -qF "\"/$lang-template/.github/workflows\"" .github/dependabot.yml
+    done
+    grep -q 'dependency-name: "ruff"' python-template/.github/dependabot.yml
+    local v
+    v="$(sed -n '/ruff-pre-commit/{n;s/.*rev: v//p;}' python-template/.pre-commit-config.yaml)"
+    grep -q "\"ruff==$v\"" python-template/pyproject.toml
+    for f in *-template/.github/workflows/ci.yml .github/workflows/ci.yml; do
+        grep -qF 'GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}' "$f" || { echo "$f"; return 1; }
+    done
 }

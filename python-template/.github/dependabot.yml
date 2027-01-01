@@ -12,6 +12,8 @@ updates:
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
+      # Ruff is pinned here and in .pre-commit-config.yaml: bump both together, by hand
+      - dependency-name: "ruff"
   - package-ecosystem: "github-actions"
     directory: "/"
     patterns: ["*"]

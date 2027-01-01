@@ -8,11 +8,11 @@ updates:
   - package-ecosystem: "github-actions"
     directories:
       - "/"
-      - "/python-template"
-      - "/csharp-template"
-      - "/cpp-template"
-      - "/node-spa-template"
-      - "/iac-template"
+      - "/python-template/.github/workflows"
+      - "/csharp-template/.github/workflows"
+      - "/cpp-template/.github/workflows"
+      - "/node-spa-template/.github/workflows"
+      - "/iac-template/.github/workflows"
     patterns: ["*"]
     multi-ecosystem-group: "monthly"
     ignore:
