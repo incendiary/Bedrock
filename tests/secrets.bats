@@ -113,3 +113,12 @@ secrets_project() {
     [ "$status" -eq 1 ]
     [[ "$output" == *internal-ip-rfc1918* ]]
 }
+
+@test "secrets.sh does not hand out its working variables either" {
+    secrets_project
+    cmd=C name=N value=V run p/secrets.sh get cmd
+    [ "$output" = C ]
+    printf 'name\nvalue\n' > p/secrets.list
+    name=N value=V run p/secrets.sh run bash -c 'echo "$name,$value"'
+    [ "$output" = "N,V" ]
+}

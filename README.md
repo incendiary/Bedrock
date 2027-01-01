@@ -100,7 +100,7 @@ Generated projects keep secret values out of the repo:
 - **Terraform** reads `TF_VAR_*` through `secrets.sh run`. **Ansible** variables are committed encrypted with Ansible Vault, whose password comes from `secrets.sh`.
 - **Before a commit**, gitleaks blocks plain-text passwords. Its default rules look for high-entropy strings and miss passwords people choose, so each template adds rules for them. detect-secrets runs as a second check. `new-project.sh` installs the hooks if `pre-commit` is available, and warns if it is not.
 
-Known gaps: passwords under six characters, passwords in XML attributes, quoted passwords that contain spaces, values that start with `$` (read as variable references), and unquoted values that contain a quote or start with `#`.
+Known gaps, so do not rely on the scanners alone: passwords under six characters; passwords in XML attributes; quoted passwords that contain spaces, or start with `$`, `<` or `%`; unquoted values that contain a quote, or start with one of `# $ < > | & ! ( [ % {`; unquoted passphrases whose first word is under six characters; and `ENV NAME value` in a Dockerfile (a space instead of `=`).
 
 ---
 
