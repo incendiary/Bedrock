@@ -65,9 +65,28 @@ case "$TEMPLATE_LANG" in
     *)        echo "Unknown language: $TEMPLATE_LANG"; usage ;;
 esac
 
+# Names the build tools reserve, or that would shadow a Python module once the package is installed
+package="$(printf %s "$REPO_NAME" | tr 'A-Z.-' 'a-z__')"
+[[ "$package" == [0-9]* ]] && package="_$package"
+clash=no
+case "$TEMPLATE_LANG" in
+    cpp)
+        case "$package" in all|clean|help|install|package|test) clash=yes ;; esac
+        ;;
+    python)
+        case "$package" in pip|pytest|setuptools|tests) clash=yes ;; esac
+        python3 -c 'import keyword, sys; n = sys.argv[1]; sys.exit(keyword.iskeyword(n) or n in getattr(sys, "stdlib_module_names", ()))' \
+            "$package" 2>/dev/null || clash=yes
+        ;;
+esac
+if [[ "$clash" == yes ]]; then
+    echo "'$REPO_NAME' would give a project that cannot build or test: choose another name" >&2
+    exit 1
+fi
+
 # The new repo goes under the signed-in gh account unless BEDROCK_GITHUB_USER says otherwise
 GITHUB_USER="${BEDROCK_GITHUB_USER:-$(gh api user -q .login)}"
-if [[ ! "$GITHUB_USER" =~ ^[A-Za-z0-9-]+$ ]]; then
+if [[ ! "$GITHUB_USER" =~ ^[A-Za-z0-9_-]+$ ]]; then
     echo "Could not work out your GitHub user name: run 'gh auth login', or set BEDROCK_GITHUB_USER" >&2
     exit 1
 fi
@@ -83,10 +102,7 @@ sed_i() {
 
 # Replace PROJECT_NAME, REPO_NAME, PACKAGE_NAME and GITHUB_USER tokens in all text files under cwd
 substitute_placeholders() {
-    local name="$1" package
-    # the name as a Python import: lower case, no '-' or '.', not starting with a digit
-    package="$(printf %s "$name" | tr 'A-Z.-' 'a-z__')"
-    [[ "$package" == [0-9]* ]] && package="_$package"
+    local name="$1"
     # grep -I skips binary files
     find . -type f ! -path './.git/*' \
         | while read -r file; do

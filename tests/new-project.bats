@@ -278,3 +278,17 @@ JS
     refute git -C 2nd-Demo.tool grep -n -e PACKAGE_NAME -e 'src\.main'
     grep -q '^from _2nd_demo_tool.main import main' 2nd-Demo.tool/tests/test_main.py
 }
+
+@test "names that would give a broken project are refused before any repo is created" {
+    for pair in python:lambda python:platform python:tests python:pytest cpp:test; do
+        run_np "${pair%:*}" "${pair#*:}"
+        [ "$status" -eq 1 ] || { echo "$pair accepted"; return 1; }
+        [[ "$output" == *"choose another name"* ]]
+    done
+    refute grep -q "^repo create" "$GH_STUB_LOG"
+}
+
+@test "a managed-user login with an underscore is accepted" {
+    GH_STUB_USER=jo_acme run_np python demo-proj
+    [ "$status" -eq 0 ]
+}
