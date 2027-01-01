@@ -313,8 +313,8 @@ JS
         grep -q 'authorised use only' "$f" || { echo "$f"; return 1; }
         grep -q 'without warranty' "$f" || { echo "$f"; return 1; }
     done
-    ! git grep -n -i -e 'isort' -e 'profile = "black"' -e 'lts/\*' -e '| v1.0.0  | Public release' -- '*-template' shared .github
-    ! git grep -nE '"(pytest|pytest-cov|pre-commit|detect-secrets)"' -- '*-template/pyproject.toml'
+    refute git grep -n -i -e 'isort' -e 'profile = "black"' -e 'lts/\*' -e '| v1.0.0  | Public release' -- '*-template' shared .github
+    refute git grep -nE '"(pytest|pytest-cov|pre-commit|detect-secrets)"' -- '*-template/pyproject.toml'
     for f in *-template/.github/workflows/ci.yml .github/workflows/ci.yml; do
         grep -q 'GITLEAKS_VERSION: "8.27.2"' "$f" || { echo "$f"; return 1; }
     done
@@ -323,22 +323,23 @@ JS
 @test "toolchains: supported .NET, advisory checkov, committed lock file, one clang-format version" {
     cd "$REPO_ROOT"
     grep -q '<TargetFramework>net10.0<' csharp-template/src/PROJECT_NAME.csproj
-    ! git grep -n -e '\.NET 8' -e '"8\.x"' -- csharp-template .github
+    refute git grep -n -e '\.NET 8' -e '"8\.x"' -- csharp-template .github
     grep -q -- '--args=--soft-fail' iac-template/.pre-commit-config.yaml
-    ! grep -q 'terraform.lock.hcl' iac-template/.gitignore
+    refute grep -q 'terraform.lock.hcl' iac-template/.gitignore
     local v
     v="$(sed -n '/mirrors-clang-format/{n;s/.*rev: v//p;}' cpp-template/.pre-commit-config.yaml)"
     grep -q "pip install clang-format==$v" cpp-template/.github/workflows/ci.yml
-    ! grep -q 'clang-tidy' cpp-template/.github/workflows/ci.yml
+    refute grep -q 'clang-tidy' cpp-template/.github/workflows/ci.yml
 }
 
 @test "docs: no dead issue links or references to files that are not there" {
     cd "$REPO_ROOT"
-    [ ! -e REVIEW.md ] && [ ! -e ROADMAP.md ]
-    ! git grep -n -e '\.\./\.\./issues' -e 'ROADMAP\.md' -e 'REVIEW\.md' -e 'local-ci\.sh' -e '`modules/`' -- . ':!tests'
+    [ ! -e REVIEW.md ]
+    [ ! -e ROADMAP.md ]
+    refute git grep -n -e '\.\./\.\./issues' -e 'ROADMAP\.md' -e 'REVIEW\.md' -e 'local-ci\.sh' -e '`modules/`' -- . ':!tests'
 }
 
 @test "node-spa: no dependencies the code does not use" {
     cd "$REPO_ROOT"
-    ! git grep -n -i -e 'multer' -e 'better-sqlite3' -e 'sqlite' -- node-spa-template/server node-spa-template/package-lock.json README.md
+    refute git grep -n -i -e 'multer' -e 'better-sqlite3' -e 'sqlite' -- node-spa-template/server node-spa-template/package-lock.json README.md
 }
