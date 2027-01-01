@@ -99,7 +99,7 @@ Status key: ⬜ Todo · 🔄 In Progress · ✅ Done
 
 ## License
 
-This project is licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE). Commercial use needs a paid licence (see LICENSE).
+This project is licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE).
 
 ---
 

@@ -84,12 +84,17 @@ for rule in shared_rules:
         fail(f".gitleaks.toml: root lacks shared rule '{rule['id']}'")
 check_identical_files("pre-push-validation.sh", [ROOT / "pre-push-validation.sh", ROOT / "shared" / "pre-push-validation.sh"])
 
-# LICENSE: the root is the shared text with the project name filled in
+# LICENSE: generated projects carry no notice of ours; the root is the same terms under Bedrock's own notice
 root_licence, shared_licence = ROOT / "LICENSE", ROOT / "shared" / "LICENSE"
 if not root_licence.exists():
     fail("LICENSE: root LICENSE missing")
-elif shared_licence.exists() and root_licence.read_text() != shared_licence.read_text().replace("PROJECT_NAME", "Bedrock"):
-    fail("LICENSE: root LICENSE differs from shared/LICENSE with PROJECT_NAME replaced by Bedrock")
+elif shared_licence.exists():
+    shared_text, root_text = shared_licence.read_text(), root_licence.read_text()
+    terms = shared_text[shared_text.find("<https://polyformproject.org"):]
+    if "Copyright 2026" in shared_text:
+        fail("shared/LICENSE: must not carry a copyright notice")
+    if not root_text.endswith(terms):
+        fail("LICENSE: root LICENSE terms differ from shared/LICENSE")
 
 # pre-commit
 revs = {k: {} for k in PRE_COMMIT_REPOS}

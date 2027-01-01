@@ -4,11 +4,13 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 usage() {
-    echo "Usage: $0 <language> <repo-name> [--public]"
+    echo "Usage: $0 <language> <repo-name> [--public] [--owner-notice 'Name <contact>' | --no-licence]"
     echo ""
     echo "  language   python | csharp | cpp | node-spa | iac"
     echo "  repo-name  name for the new GitHub repository"
     echo "  --public   create as public repo (default: private)"
+    echo "  --owner-notice 'Name <contact>'  add your copyright notice to the licence"
+    echo "  --no-licence                     ship no licence file and no licence wording"
     echo ""
     echo "Needs: git, gh (signed in with 'gh auth login') and pre-commit."
     echo "BEDROCK_GITHUB_USER sets the account or organisation (default: your gh login)."
@@ -28,14 +30,26 @@ TEMPLATE_LANG="$1"
 REPO_NAME="$2"
 shift 2
 VISIBILITY="--private"
+OWNER_NOTICE=""
+LICENCE=yes
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --public)  VISIBILITY="--public" ;;
         --private) VISIBILITY="--private" ;;
+        --owner-notice)
+            [[ $# -ge 2 && -n "$2" && "$2" != *$'\n'* ]] || { echo "--owner-notice needs a one-line 'Name <contact>'" >&2; exit 1; }
+            OWNER_NOTICE="$2"
+            shift
+            ;;
+        --no-licence) LICENCE=no ;;
         *)         echo "Unknown option: $1" >&2; usage ;;
     esac
     shift
 done
+if [[ "$LICENCE" == no && -n "$OWNER_NOTICE" ]]; then
+    echo "--owner-notice and --no-licence cannot be used together" >&2
+    exit 1
+fi
 
 if [[ ! "$REPO_NAME" =~ ^[A-Za-z0-9._-]+$ ]]; then
     echo "Invalid repo-name: '$REPO_NAME' (allowed: letters, digits, '.', '_', '-')" >&2
@@ -97,6 +111,24 @@ echo "==> Seeding from $TEMPLATE_LANG template"
 # Files every template shares, then the language files (which win)
 cp -r "$SCRIPT_DIR/shared/." .
 cp -r "$TEMPLATE_DIR/." .
+
+if [[ "$LICENCE" == no ]]; then
+    echo "==> Leaving out the licence"
+    rm LICENSE
+    # the README's License section, then any separator left dangling at the end
+    awk '/^## License/ { skip = 1; next } skip && /^---$/ { skip = 0; getline; next } !skip' README.md \
+        | awk '/^(---)?$/ { held = held $0 "\n"; next } { printf "%s", held; held = ""; print }' > README.tmp
+    mv README.tmp README.md
+    for f in pyproject.toml package.json package-lock.json client/package.json server/package.json; do
+        if [[ -f "$f" ]]; then
+            sed_i '/^license = /d; /"license": "SEE LICENSE IN LICENSE",/d' "$f"
+        fi
+    done
+elif [[ -n "$OWNER_NOTICE" ]]; then
+    NOTICE="Required Notice: Copyright $(date +%Y) $OWNER_NOTICE" \
+        awk '{ print } NR == 2 { print ENVIRON["NOTICE"]; print "" }' LICENSE > LICENSE.tmp
+    mv LICENSE.tmp LICENSE
+fi
 
 echo "==> Substituting PROJECT_NAME → $REPO_NAME"
 substitute_placeholders "$REPO_NAME"

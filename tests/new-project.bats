@@ -182,3 +182,40 @@ check_lang() {
     [[ "$output" == *"Unknown option: --pubic"* ]]
     [ ! -s "$GH_STUB_LOG" ]
 }
+
+@test "licence: included by default with nobody's copyright notice" {
+    for lang in python csharp cpp node-spa iac; do
+        rm -rf demo-proj "$GH_STUB_ORIGIN"
+        git init -q --bare -b main "$GH_STUB_ORIGIN"
+        run_np "$lang" demo-proj
+        [ "$status" -eq 0 ]
+        grep -q "^PolyForm Noncommercial" demo-proj/LICENSE
+        ! grep -q -e "incendiary" -e "^Required Notice:" -e "paid licence" demo-proj/LICENSE demo-proj/README.md
+    done
+}
+
+@test "licence: --owner-notice adds the given name" {
+    run_np python demo-proj --owner-notice 'A & B / C <a@example.com>'
+    [ "$status" -eq 0 ]
+    grep -qx "Required Notice: Copyright $(date +%Y) A & B / C <a@example.com>" demo-proj/LICENSE
+}
+
+@test "licence: --no-licence leaves no licence file or reference" {
+    for lang in python csharp cpp node-spa iac; do
+        rm -rf demo-proj "$GH_STUB_ORIGIN"
+        git init -q --bare -b main "$GH_STUB_ORIGIN"
+        run_np "$lang" demo-proj --no-licence
+        [ "$status" -eq 0 ]
+        [ ! -e demo-proj/LICENSE ]
+        ! git -C demo-proj grep -n -e 'LICENSE' -e 'PolyForm' -e '## License' -e '^license = '
+        if [ "$lang" = node-spa ]; then
+            python3 -c 'import json; json.load(open("demo-proj/package-lock.json")); json.load(open("demo-proj/package.json"))'
+        fi
+    done
+}
+
+@test "licence: --owner-notice with --no-licence is refused before any gh call" {
+    run_np python demo-proj --no-licence --owner-notice 'A'
+    [ "$status" -eq 1 ]
+    [ ! -s "$GH_STUB_LOG" ]
+}

@@ -52,7 +52,7 @@ GitHub refuses branch protection on private repos without a paid plan. The scrip
 | `.gitleaks.toml` | Gitleaks config: plain-text password rules |
 | `secrets.sh`, `secrets.list` | Read secrets from the environment or the macOS keychain (see [Secrets](#secrets)) |
 | `.gitignore` | Comprehensive ignores for the language |
-| `LICENSE` | PolyForm Noncommercial 1.0.0; commercial use needs a paid licence (see the file) |
+| `LICENSE` | PolyForm Noncommercial 1.0.0, without a copyright notice (see [Licence](#licence)) |
 | `pre-push-validation.sh` | Runs the steps in your `ci.yml` locally before you push; `bash pre-push-validation.sh --install-hook` installs it (chains any existing pre-push hook) |
 | `README.md` | Project README with roadmap table |
 | `pyproject.toml` | Python: Ruff and isort config |
@@ -107,6 +107,17 @@ Known gaps: passwords under six characters, passwords in XML attributes, quoted 
 ## Using CLAUDE.md
 
 After running `new-project.sh`, open the project in Claude Code. The `CLAUDE.md` in the project root will be loaded automatically. Fill in the four context fields at the top (Type, Authorization, Release intent, Audience), then tell Claude to start the audit.
+
+---
+
+## Licence
+
+Bedrock is licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE). Commercial use of Bedrock needs a paid licence (see the file). Projects made from these templates with `new-project.sh` are not bound by Bedrock's PolyForm Noncommercial licence.
+
+A generated project gets the PolyForm Noncommercial terms by default, with no copyright notice:
+
+- `--owner-notice "Name <contact>"` adds your own notice.
+- `--no-licence` ships no licence file and no licence wording.
 
 ---
 
