@@ -79,7 +79,7 @@ check_lang() {
         [ "$status" -eq 0 ]
         git -C demo-proj ls-files --error-unmatch secrets.list
         [[ "$(git -C demo-proj ls-files -s secrets.sh)" == 100755* ]]
-        grep -q '^SERVICE="demo-proj"' demo-proj/secrets.sh
+        grep -q '^KEYCHAIN_SERVICE="demo-proj"' demo-proj/secrets.sh
     done
 }
 

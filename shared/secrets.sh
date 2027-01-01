@@ -7,8 +7,8 @@
 #   ./secrets.sh run COMMAND [ARGS]  run COMMAND with every name in secrets.list exported
 set -euo pipefail
 
-SERVICE="PROJECT_NAME"
-LIST="$(dirname "${BASH_SOURCE[0]}")/secrets.list"
+KEYCHAIN_SERVICE="PROJECT_NAME"
+SECRETS_LIST="$(dirname "${BASH_SOURCE[0]}")/secrets.list"
 
 die() { echo "secrets.sh: $*" >&2; exit 1; }
 
@@ -18,10 +18,11 @@ check_name() {
 
 get() {
     check_name "$1"
-    if [ -n "${!1:-}" ]; then
-        printf '%s\n' "${!1}"
+    # printenv, not ${!1}: only the environment counts, never this script's own variables
+    if [ -n "$(printenv "$1")" ]; then
+        printenv "$1"
     else
-        security find-generic-password -s "$SERVICE" -a "$1" -w 2>/dev/null \
+        security find-generic-password -s "$KEYCHAIN_SERVICE" -a "$1" -w 2>/dev/null \
             || die "$1 is not set: run ./secrets.sh set $1 (macOS), or export $1"
     fi
 }
@@ -45,9 +46,9 @@ set_secret() {
     hex="$(printf %s "$value" | xxd -p | tr -d '\n')"
     # `security -i` reads lines of at most 4096 bytes
     [ "${#hex}" -le 3600 ] || die "value is longer than 1800 characters: keep it in a file outside the repo"
-    printf 'add-generic-password -U -s "%s" -a "%s" -X %s\n' "$SERVICE" "$1" "$hex" \
+    printf 'add-generic-password -U -s "%s" -a "%s" -X %s\n' "$KEYCHAIN_SERVICE" "$1" "$hex" \
         | security -i >/dev/null 2>&1 || die "could not write to the keychain"
-    echo "Stored $1 in the keychain for $SERVICE" >&2
+    echo "Stored $1 in the keychain for $KEYCHAIN_SERVICE" >&2
 }
 
 run() {
@@ -56,7 +57,7 @@ run() {
         case "$name" in '' | '#'*) continue ;; esac
         value="$(get "$name")"
         export "$name=$value"
-    done < "$LIST"
+    done < "$SECRETS_LIST"
     exec "$@"
 }
 

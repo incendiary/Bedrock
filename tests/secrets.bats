@@ -90,3 +90,16 @@ secrets_project() {
     run p/secrets.sh set BEDROCK_TEST_A <<< "$(printf 'one\ntwo')"
     [ "$status" -eq 1 ]
 }
+
+@test "secrets.sh does not hand out its own variables as secrets" {
+    secrets_project
+    printf 'SERVICE\nLIST\n' > p/secrets.list
+    unset SERVICE LIST
+    run p/secrets.sh run touch ran
+    [ "$status" -eq 1 ]
+    [[ "$output" == *"SERVICE is not set"* ]]
+    [ ! -e ran ]
+    SERVICE=mine LIST=other run p/secrets.sh run bash -c 'echo "$SERVICE,$LIST"'
+    [ "$status" -eq 0 ]
+    [ "$output" = "mine,other" ]
+}
