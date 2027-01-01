@@ -135,3 +135,19 @@ check_lang() {
 @test "the audit prompts run only tools the project declares" {
     ! grep -rq 'npx gitleaks' "$REPO_ROOT"/*-template
 }
+
+@test "C++: CI builds and runs a test, and a failing test fails it" {
+    command -v cmake >/dev/null || skip "cmake not installed"
+    run_np cpp demo-proj
+    [ "$status" -eq 0 ]
+    grep -q 'DBUILD_TESTS=ON' demo-proj/.github/workflows/ci.yml
+    grep -q -- '--no-tests=error' demo-proj/.github/workflows/ci.yml
+    cd demo-proj
+    cmake -B build -DBUILD_TESTS=ON >/dev/null
+    cmake --build build >/dev/null
+    ctest --test-dir build --no-tests=error
+    sed -i.bak 's/Hello from/Goodbye from/' src/main.cpp
+    cmake --build build >/dev/null
+    run ctest --test-dir build --no-tests=error
+    [ "$status" -ne 0 ]
+}
