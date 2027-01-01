@@ -131,3 +131,7 @@ check_lang() {
     run detect-secrets-hook demo-proj/planted.py
     [ "$status" -eq 1 ]
 }
+
+@test "the audit prompts run only tools the project declares" {
+    ! grep -rq 'npx gitleaks' "$REPO_ROOT"/*-template
+}

@@ -16,7 +16,7 @@ Audience:        [e.g. developers, homebrewers, red teamers]
 ### Priority Zero — Secret Scan
 ```bash
 npm audit
-npx gitleaks detect --source . --verbose
+pre-commit run gitleaks --all-files
 # TruffleHog and detect-secrets run via pre-commit
 pre-commit run --all-files
 ```
