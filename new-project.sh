@@ -188,9 +188,6 @@ if ! { command -v pre-commit >/dev/null && pre-commit install; }; then
     echo "         Run 'pre-commit install' in $REPO_NAME (get it with: brew install pre-commit)." >&2
 fi
 
-echo "==> Setting default branch to main"
-gh repo edit "$GITHUB_USER/$REPO_NAME" --default-branch main
-
 echo "==> Enabling branch protection on main"
 case "$TEMPLATE_LANG" in
     python)   REQUIRED_CHECKS='["Checks","Test"]' ;;

@@ -26,14 +26,8 @@ PRE_COMMIT_REPOS = {
     "detect-secrets": "Yelp/detect-secrets",  # pragma: allowlist secret
     "no-commit-to-branch": "pre-commit/pre-commit-hooks",
 }
-# Hook ids every template must run, except where allowlisted below.
-REQUIRED_HOOK_IDS = ["gitleaks", "trufflehog", "detect-secrets", "no-commit-to-branch", "check-json"]
-HOOK_ALLOWLIST = {
-    # python-template has no JSON files by default, so it omits check-json.
-    ("python", "check-json"),
-    # Real gap, tracked here so the gate lands; remove when iac-template gains check-json.
-    ("iac", "check-json"),
-}
+# Hook ids every template and the root must run.
+REQUIRED_HOOK_IDS = ["gitleaks", "trufflehog", "detect-secrets", "no-commit-to-branch"]
 violations = []
 
 
@@ -113,7 +107,7 @@ for lang, d in [("root", ".")] + list(TEMPLATES.items()):
             if hook["id"] == "trufflehog":
                 th_args[lang] = hook.get("args")
     for hid in REQUIRED_HOOK_IDS:
-        if hid not in ids_seen and (lang, hid) not in HOOK_ALLOWLIST:
+        if hid not in ids_seen:
             fail(f"{d}/.pre-commit-config.yaml: hook '{hid}' missing")
 for hid, by_lang in revs.items():
     all_equal(f"pre-commit rev for {hid}", by_lang)

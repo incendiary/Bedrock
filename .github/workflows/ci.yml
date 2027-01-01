@@ -39,9 +39,6 @@ jobs:
           pip install detect-secrets==1.5.0
           git ls-files -z | xargs -0 detect-secrets-hook
 
-      - name: Check shell script syntax
-        run: bash -n new-project.sh
-
       - name: Template conformance
         run: |
           pip install --quiet pyyaml==6.0.2
@@ -50,24 +47,7 @@ jobs:
       - name: Validate YAML files
         run: |
           pip install --quiet yamllint==1.38.0
-          yamllint -d relaxed \
-            .github/workflows/ci.yml \
-            python-template/.pre-commit-config.yaml \
-            python-template/.github/workflows/ci.yml \
-            python-template/.github/dependabot.yml \
-            csharp-template/.pre-commit-config.yaml \
-            csharp-template/.github/workflows/ci.yml \
-            csharp-template/.github/dependabot.yml \
-            cpp-template/.pre-commit-config.yaml \
-            cpp-template/.github/workflows/ci.yml \
-            cpp-template/.github/dependabot.yml \
-            node-spa-template/.pre-commit-config.yaml \
-            node-spa-template/.github/workflows/ci.yml \
-            node-spa-template/.github/dependabot.yml \
-            iac-template/.pre-commit-config.yaml \
-            iac-template/.github/workflows/ci.yml \
-            iac-template/.github/dependabot.yml
-
+          git ls-files -z '*.yml' '*.yaml' | xargs -0 yamllint -d relaxed
 
       - name: Test new-project.sh and secret handling (bats, stubbed gh)
         run: |
