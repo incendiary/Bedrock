@@ -53,7 +53,6 @@ destroying `.git` and reinitialising. **Do not proceed until history is clean.**
 pip install pre-commit==4.7.0 detect-secrets==1.5.0 checkov==3.3.29
 pre-commit install
 pre-commit run --all-files
-detect-secrets scan > .secrets.baseline
 ```
 
 Config files (templates already in this repo):

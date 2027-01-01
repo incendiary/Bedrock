@@ -64,17 +64,13 @@ pip install -e ".[dev]"   # tool versions are pinned in pyproject.toml
 # Initialise pre-commit
 pre-commit install
 pre-commit run --all-files
-
-# Generate secrets baseline (commit this file — it tracks known findings)
-detect-secrets scan > .secrets.baseline
 ```
 
 Required config files (templates already in this repo):
 - `pyproject.toml` — Ruff, isort config
 - `.pre-commit-config.yaml` — gitleaks, trufflehog, ruff, isort, detect-secrets hooks
 - `.github/workflows/ci.yml` — lint + test + secret-scan on push/PR
-- `.gitleaks.toml` — gitleaks config with `.secrets.baseline` allowlist
-- `.secrets.baseline` — detect-secrets known-findings baseline (committed, not ignored)
+- `.gitleaks.toml` — gitleaks config with plain-text password rules
 
 Add a GitHub issue and roadmap entry for any missing tests.
 

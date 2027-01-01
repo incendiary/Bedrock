@@ -35,8 +35,3 @@ description = "Terraform secret variable with a literal default"
 path = '''\.tf$'''
 regex = '''variable\s+"[^"]*(?:password|passwd|secret|token)[^"]*"\s*\{[^}]*?default\s*=\s*"([^"]{6,})"'''
 tags = ["password"]
-
-[allowlist]
-# .secrets.baseline stores SHA-1 hashes of known false-positive strings;
-# these hashes have enough entropy to trigger generic-api-key rules.
-paths = [".secrets.baseline"]

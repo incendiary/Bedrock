@@ -2,7 +2,7 @@
 
 One command from an empty GitHub repo to a hardened, production-ready project — secret scanning wired in, CI running, branch protection requested, before you write a single line of application code.
 
-Most project templates give you a file layout. Bedrock gives you a security posture. Three-layer secret scanning (pattern matching + verified credential detection + entropy baseline), formatting enforcement, CI pipelines, and Dependabot are all configured out of the box by `new-project.sh`, which also requests branch protection — consistently, across Python, C#, C++, Node/SPA, and IaC. The same security standard applies regardless of which language you reach for.
+Most project templates give you a file layout. Bedrock gives you a security posture. Three-layer secret scanning (pattern matching + verified credential detection + entropy scanning), formatting enforcement, CI pipelines, and Dependabot are all configured out of the box by `new-project.sh`, which also requests branch protection — consistently, across Python, C#, C++, Node/SPA, and IaC. The same security standard applies regardless of which language you reach for.
 
 ---
 
@@ -49,14 +49,13 @@ GitHub refuses branch protection on private repos without a paid plan. The scrip
 | `.pre-commit-config.yaml` | gitleaks · TruffleHog · detect-secrets · language formatter |
 | `.github/workflows/ci.yml` | Build, test, lint, secret scan on push/PR |
 | `.github/dependabot.yml` | Weekly Dependabot updates for packages + Actions |
-| `.gitleaks.toml` | Gitleaks config: plain-text password rules and a `.secrets.baseline` allowlist |
+| `.gitleaks.toml` | Gitleaks config: plain-text password rules |
 | `secrets.sh`, `secrets.list` | Read secrets from the environment or the macOS keychain (see [Secrets](#secrets)) |
-| `.secrets.baseline` | detect-secrets baseline (committed; regenerate after adding code) |
 | `.gitignore` | Comprehensive ignores for the language |
 | `LICENSE` | PolyForm Noncommercial 1.0.0; commercial use needs a paid licence (see the file) |
 | `pre-push-validation.sh` | Runs the steps in your `ci.yml` locally before you push; `bash pre-push-validation.sh --install-hook` installs it (chains any existing pre-push hook) |
 | `README.md` | Project README with roadmap table |
-| `pyproject.toml` | Python: Ruff, isort, detect-secrets config |
+| `pyproject.toml` | Python: Ruff and isort config |
 | `.editorconfig` | C#: Microsoft conventions + naming/compiler warnings |
 | `.clang-format` | C++: Google-based style, 100-char columns |
 | `.clang-tidy` | C++: Core Guidelines + modernize checks |

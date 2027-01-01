@@ -26,12 +26,11 @@ repos:
       - id: no-commit-to-branch
         args: ["--branch", "main"]
 
-  # Layer 3: entropy-based scanning with committed baseline
+  # Layer 3: entropy-based scanning
   - repo: https://github.com/Yelp/detect-secrets
     rev: v1.5.0
     hooks:
       - id: detect-secrets
-        args: ["--baseline", ".secrets.baseline"]
 
   # ESLint — Vue 3 + JS linting
   - repo: local

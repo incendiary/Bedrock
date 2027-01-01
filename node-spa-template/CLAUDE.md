@@ -23,7 +23,6 @@ pre-commit run --all-files
 - No credentials, API keys, tokens, or internal IPs in source
 - No absolute local filesystem paths (home directory references) committed
 - `.env` is in `.gitignore` and never committed
-- `.secrets.baseline` is up to date (`detect-secrets scan > .secrets.baseline`)
 
 ### Step 1 — Dependency Audit
 ```bash

@@ -49,9 +49,6 @@ regex = '''variable\s+"[^"]*(?:password|passwd|secret|token)[^"]*"\s*\{[^}]*?def
 tags = ["password"]
 
 [allowlist]
-# .secrets.baseline stores SHA-1 hashes of known false-positive strings;
-# these hashes have enough entropy to trigger generic-api-key rules.
-paths = [".secrets.baseline"]
 regexes = [
   '''192\.168\.(1|0)\.(1|10|100|200)''',
   '''10\.0\.0\.(0|1|24)''',

@@ -119,3 +119,15 @@ check_lang() {
         ! grep -q "incendiary" demo-proj/README.md
     done
 }
+
+@test "a planted secret fails detect-secrets, and nothing says to approve it into a baseline" {
+    command -v detect-secrets-hook >/dev/null || skip "detect-secrets not installed"
+    run_np python demo-proj
+    [ "$status" -eq 0 ]
+    [ ! -e demo-proj/.secrets.baseline ]
+    ! grep -rq -e '--baseline' -e 'scan > .secrets.baseline' demo-proj
+    [[ "$output" != *"scan > .secrets.baseline"* ]]
+    printf 'key = "%s%s"\n' AKIA Q3EXAMPLEKEY7Z2A >demo-proj/planted.py
+    run detect-secrets-hook demo-proj/planted.py
+    [ "$status" -eq 1 ]
+}

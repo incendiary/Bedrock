@@ -58,10 +58,10 @@ jobs:
       - name: Run tests
         run: pytest
 
-      - name: Secret baseline check
+      - name: detect-secrets
         run: |  # pragma: allowlist secret
           pip install detect-secrets==1.5.0
-          git ls-files -z | xargs -0 detect-secrets-hook --baseline .secrets.baseline
+          git ls-files -z | xargs -0 detect-secrets-hook
 
   secret-scan:
     name: Secret Scan

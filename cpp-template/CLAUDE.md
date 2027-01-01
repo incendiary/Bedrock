@@ -78,9 +78,6 @@ clang-tidy src/**/*.cpp -- -std=c++17
 pip install pre-commit==4.7.0 detect-secrets==1.5.0
 pre-commit install
 pre-commit run --all-files
-
-# Generate secrets baseline (commit this file — it tracks known findings)
-detect-secrets scan > .secrets.baseline
 ```
 
 Required config files (templates already in this repo):
@@ -88,9 +85,8 @@ Required config files (templates already in this repo):
 - `.clang-tidy` — enabled checks
 - `.pre-commit-config.yaml` — gitleaks, trufflehog, clang-format, detect-secrets hooks
 - `CMakeLists.txt` — build system
-- `.github/workflows/ci.yml` — build + test + format check + secret baseline on push/PR
-- `.gitleaks.toml` — gitleaks config with `.secrets.baseline` allowlist
-- `.secrets.baseline` — detect-secrets known-findings baseline (committed, not ignored)
+- `.github/workflows/ci.yml` — build + test + format check + detect-secrets on push/PR
+- `.gitleaks.toml` — gitleaks config with plain-text password rules
 
 Add a GitHub issue and roadmap entry for any missing tests (Google Test / Catch2 recommended).
 

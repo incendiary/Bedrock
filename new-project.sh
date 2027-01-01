@@ -145,8 +145,6 @@ case "$TEMPLATE_LANG" in
         echo "  python -m venv .venv && source .venv/bin/activate"
         echo "  pip install -e '.[dev]'"
         echo "  pre-commit install"
-        echo "  # Regenerate secrets baseline after adding project code:"
-        echo "  # detect-secrets scan > .secrets.baseline && git add .secrets.baseline"
         ;;
     csharp)
         echo "  dotnet restore"
@@ -160,15 +158,11 @@ case "$TEMPLATE_LANG" in
         echo "  npm install"
         echo "  pip install pre-commit detect-secrets && pre-commit install"
         echo "  npm run dev"
-        echo "  # Regenerate secrets baseline after adding project code:"
-        echo "  # detect-secrets scan > .secrets.baseline && git add .secrets.baseline"
         ;;
     iac)
         echo "  terraform init && terraform fmt -check -recursive && terraform validate"
         echo "  pip install pre-commit detect-secrets checkov && pre-commit install"
         echo "  cp terraform.tfvars.example terraform.tfvars   # then edit; it is gitignored"
-        echo "  # Regenerate secrets baseline after adding config:"
-        echo "  # detect-secrets scan > .secrets.baseline && git add .secrets.baseline"
         ;;
 esac
 echo ""
