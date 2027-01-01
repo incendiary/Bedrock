@@ -292,3 +292,17 @@ JS
     GH_STUB_USER=jo_acme run_np python demo-proj
     [ "$status" -eq 0 ]
 }
+
+@test "python: a missing or old python3 says so, and test tool names are refused" {
+    mkdir "$BATS_TEST_TMPDIR/oldpy"
+    printf '#!/bin/sh\nexit 1\n' >"$BATS_TEST_TMPDIR/oldpy/python3"
+    chmod +x "$BATS_TEST_TMPDIR/oldpy/python3"
+    PATH="$BATS_TEST_TMPDIR/oldpy:$PATH" run_np python demo-proj
+    [ "$status" -eq 1 ]
+    [[ "$output" == *"needs python3 3.11 or later"* ]]
+    for name in coverage pytest-cov pluggy iniconfig pygments; do
+        run_np python "$name"
+        [[ "$output" == *"choose another name"* ]] || { echo "$name accepted"; return 1; }
+    done
+    refute grep -q "^repo create" "$GH_STUB_LOG"
+}

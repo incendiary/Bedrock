@@ -12,7 +12,7 @@ usage() {
     echo "  --owner-notice 'Name <contact>'  add your copyright notice to the licence"
     echo "  --no-licence                     ship no licence file and no licence wording"
     echo ""
-    echo "Needs: git, gh (signed in with 'gh auth login') and pre-commit."
+    echo "Needs: git, gh (signed in with 'gh auth login') and pre-commit; python3 3.11+ for python."
     echo "BEDROCK_GITHUB_USER sets the account or organisation (default: your gh login)."
     echo ""
     echo "Examples:"
@@ -74,9 +74,16 @@ case "$TEMPLATE_LANG" in
         case "$package" in all|clean|help|install|package|test) clash=yes ;; esac
         ;;
     python)
-        case "$package" in pip|pytest|setuptools|tests) clash=yes ;; esac
-        python3 -c 'import keyword, sys; n = sys.argv[1]; sys.exit(keyword.iskeyword(n) or n in getattr(sys, "stdlib_module_names", ()))' \
-            "$package" 2>/dev/null || clash=yes
+        # 3.11 is what the template needs, and it can list the standard library
+        if ! python3 -c 'import sys; sys.exit(sys.version_info < (3, 11))' 2>/dev/null; then
+            echo "The python template needs python3 3.11 or later (brew install python)" >&2
+            exit 1
+        fi
+        case "$package" in
+            coverage|iniconfig|pip|pluggy|pygments|pytest|pytest_cov|setuptools|tests) clash=yes ;;
+        esac
+        python3 -c 'import keyword, sys; n = sys.argv[1]; sys.exit(keyword.iskeyword(n) or n in sys.stdlib_module_names)' \
+            "$package" || clash=yes
         ;;
 esac
 if [[ "$clash" == yes ]]; then

@@ -11,6 +11,7 @@ Most project templates give you a file layout. Bedrock gives you a security post
 You need:
 
 - `bash` and `git`
+- `python3` 3.11 or later, for the `python` template
 - [GitHub CLI](https://cli.github.com/) (`gh`), signed in with `gh auth login`
 - [pre-commit](https://pre-commit.com/) (`brew install pre-commit`), for the secret-scanning hooks
 
