@@ -1,67 +1,21 @@
-# CLAUDE.md — Publication Readiness Audit (Node / SPA)
+# Publication readiness audit: Node / SPA
 
-Fill in the four fields below, then tell Claude: **"Start the audit."**
+Fill in these fields, then say **"Start the audit."**
 
-```
-Type:            [e.g. REST API + Vue SPA, CLI tool, internal dashboard]
-Authorization:   [e.g. personal project, authorized engagement, open-source]
-Release intent:  [e.g. public GitHub, internal only, portfolio]
-Audience:        [e.g. developers, homebrewers, red teamers]
-```
+- Type: <!-- e.g. web app, internal dashboard -->
+- Authorisation: <!-- e.g. personal project, signed scope of work -->
+- Release intent: <!-- e.g. public, portfolio, internal -->
+- Audience: <!-- e.g. maintainers, security professionals -->
 
----
+Work in order, one PR per step. Ask before any destructive action.
 
-## Audit Steps
+0. **Secrets.** Search the files and the full git history for credentials, keys, tokens, internal addresses, hostnames, emails and local paths. Then run `SKIP=no-commit-to-branch pre-commit run --all-files`. If history holds a secret, stop: rotate it and agree how to remove it.
+1. **Dependencies.** Run `npm audit --audit-level=moderate` and keep `package-lock.json` committed.
+2. **Code.** Look for dead code, duplication, confusing control flow, and comments that restate the code, stray `console.log`, and routes without authentication. Report the findings and wait before changing anything.
+3. **Tooling.** `npm install`, `npm run lint`, `npm run build`. CI must be green on a pull request.
+4. **Documentation.** README: what it does, setup, usage, roadmap. Remove engagement context.
+5. **Release.** Whether to make the repo public is the owner's decision. Tag with semantic versions: `v0.1.0` for a clean scan, `v1.0.0` when public.
 
-### Priority Zero — Secret Scan
-```bash
-npm audit
-SKIP=no-commit-to-branch pre-commit run gitleaks --all-files
-# TruffleHog and detect-secrets run via pre-commit
-SKIP=no-commit-to-branch pre-commit run --all-files
-```
-- No credentials, API keys, tokens, or internal IPs in source
-- No absolute local filesystem paths (home directory references) committed
-- `.env` is in `.gitignore` and never committed
+Branch protection on `main` is requested by `new-project.sh` (required checks: Checks, Build). Confirm that it is on.
 
-### Step 1 — Dependency Audit
-```bash
-npm audit --audit-level=moderate
-```
-- All moderate/high/critical vulnerabilities resolved or documented
-- `package-lock.json` committed so CI uses pinned versions
-- Dependabot or `npm outdated` checked for stale dependencies
-
-### Step 2 — Code Quality
-```bash
-npm run lint
-```
-- ESLint passes with zero errors
-- No `console.log` left in production paths (use a logger or remove)
-- No hardcoded hostnames, ports, or absolute local paths
-- No dead routes or commented-out code blocks in committed files
-
-### Step 3 — Tooling
-```bash
-pre-commit install
-SKIP=no-commit-to-branch pre-commit run --all-files
-```
-- Pre-commit hooks installed and all checks pass
-- CI pipeline (`.github/workflows/ci.yml`) green on a pull request
-- `npm run dev` starts both server and client without errors
-- `npm run build` produces a clean build in `server/public/`
-
-### Step 4 — Documentation & Branch Protection
-- `README.md` has: description, prerequisites, setup steps, usage, roadmap
-- Sensitive engagement context removed from all docs and comments
-- Branch protection on `main` is configured by `new-project.sh` (strict; required checks: Checks, Build)
-
-### Step 5 — Versioning
-Tag releases using semver. Suggested milestones:
-
-| Tag | Milestone |
-|-----|-----------|
-| v0.1.0 | Secret + dependency scan clean |
-| v0.2.0 | Code quality pass, ESLint green |
-| v0.3.0 | Tooling complete, CI green |
-| v1.0.0 | Public release ready |
+State assumptions, keep changes small, and never install tools system-wide without asking.
