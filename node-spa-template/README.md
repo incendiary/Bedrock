@@ -88,7 +88,7 @@ The pre-commit hook blocks plain-text passwords. If a finding is wrong, end the 
 | 4 | ✅ Done | Tooling (pre-commit hooks, CI pipeline) |
 | 5 | ⬜ Todo | Tests (add unit + integration tests) |
 | 6 | ⬜ Todo | Documentation (fill in description + usage above) |
-| 7 | ✅ Done | Branch protection (force-push blocked, required CI checks on main) |
+| 7 | ⚠️ Check | Branch protection: force-push blocked and CI checks required, if GitHub accepted it (private repos need a paid plan) |
 
 Status key: ⬜ Todo · 🔄 In Progress · ✅ Done
 

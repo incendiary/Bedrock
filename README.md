@@ -1,8 +1,8 @@
 # Bedrock
 
-One command from an empty GitHub repo to a hardened, production-ready project — secret scanning wired in, branch protection configured, CI running, before you write a single line of application code.
+One command from an empty GitHub repo to a hardened, production-ready project — secret scanning wired in, CI running, branch protection requested, before you write a single line of application code.
 
-Most project templates give you a file layout. Bedrock gives you a security posture. Three-layer secret scanning (pattern matching + verified credential detection + entropy baseline), formatting enforcement, CI pipelines, Dependabot, and branch protection are all configured out of the box by `new-project.sh` — consistently, across Python, C#, C++, Node/SPA, and IaC. The same security standard applies regardless of which language you reach for.
+Most project templates give you a file layout. Bedrock gives you a security posture. Three-layer secret scanning (pattern matching + verified credential detection + entropy baseline), formatting enforcement, CI pipelines, and Dependabot are all configured out of the box by `new-project.sh`, which also requests branch protection — consistently, across Python, C#, C++, Node/SPA, and IaC. The same security standard applies regardless of which language you reach for.
 
 ---
 
@@ -28,6 +28,8 @@ cd Bedrock
 ```
 
 The script creates a private GitHub repo under your account, seeds it from the right template, and pushes the initial commit. It then prints the exact next steps for that language.
+
+GitHub refuses branch protection on private repos without a paid plan. The script then prints a warning and carries on.
 
 ---
 
@@ -70,7 +72,7 @@ Each generated README contains a seven-item roadmap. Bedrock wires up four of th
 | 1 | Secret scan — gitleaks + TruffleHog + detect-secrets (pre-commit + CI) |
 | 2 | Dependency audit — Dependabot (packages + Actions, weekly) |
 | 4 | Tooling — language formatter, pre-commit hooks, CI pipeline |
-| 7 | Branch protection — force-push blocked, required CI checks on main |
+| 7 | Branch protection: force-push blocked, required CI checks on main (public repos, or a paid GitHub plan) |
 
 **Completed by you after generating:**
 

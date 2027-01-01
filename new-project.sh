@@ -90,6 +90,12 @@ git add -A
 git commit -m "chore: initialise from $TEMPLATE_LANG template"
 git push origin main
 
+# After the initial commit: the hooks block commits to main
+if ! { command -v pre-commit >/dev/null && pre-commit install; }; then
+    echo "WARNING: pre-commit hooks are NOT installed, so nothing checks for secrets before a commit." >&2
+    echo "         Run 'pre-commit install' in $REPO_NAME (get it with: brew install pre-commit)." >&2
+fi
+
 echo "==> Setting default branch to main"
 gh repo edit "$GITHUB_USER/$REPO_NAME" --default-branch main
 
@@ -102,7 +108,7 @@ case "$TEMPLATE_LANG" in
     iac)      REQUIRED_CHECKS='["Secret Scan","Validate"]' ;;
 esac
 
-gh api "repos/$GITHUB_USER/$REPO_NAME/branches/main/protection" \
+if ! gh api "repos/$GITHUB_USER/$REPO_NAME/branches/main/protection" \
   --method PUT \
   --input - <<EOF
 {
@@ -117,11 +123,9 @@ gh api "repos/$GITHUB_USER/$REPO_NAME/branches/main/protection" \
   "allow_deletions": false
 }
 EOF
-
-# After the initial commit: the hooks block commits to main
-if ! { command -v pre-commit >/dev/null && pre-commit install; }; then
-    echo "WARNING: pre-commit hooks are NOT installed, so nothing checks for secrets before a commit." >&2
-    echo "         Run 'pre-commit install' in $REPO_NAME (get it with: brew install pre-commit)." >&2
+then
+    echo "WARNING: branch protection is NOT enabled on $REPO_NAME, so main can be force-pushed or merged without CI." >&2
+    echo "         GitHub refuses it on private repos without a paid plan." >&2
 fi
 
 echo ""

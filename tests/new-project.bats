@@ -99,3 +99,11 @@ check_lang() {
     [ "$status" -eq 1 ]
     [ ! -s "$GH_STUB_LOG" ]
 }
+
+@test "a refused branch protection call warns and carries on with hooks installed" {
+    GH_STUB_PROTECT_FAIL=1 run_np python demo-proj
+    [ "$status" -eq 0 ]
+    grep -q "^pre-commit install" "$GH_STUB_LOG"
+    [[ "$output" == *"WARNING: branch protection is NOT enabled"* ]]
+    [[ "$output" == *"Then drop your code into src/"* ]]
+}

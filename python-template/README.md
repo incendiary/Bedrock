@@ -83,7 +83,7 @@ pre-commit run --all-files
 | [#4](../../issues/4) | ✅ Done | Tooling — Ruff, isort, pre-commit, CI pipeline |
 | [#5](../../issues/5) | ⬜ Todo | Tests — add unit/integration test coverage |
 | [#6](../../issues/6) | ⬜ Todo | Documentation — fill in description + usage above |
-| [#7](../../issues/7) | ✅ Done | Branch protection — force-push blocked, required CI checks on main |
+| [#7](../../issues/7) | ⚠️ Check | Branch protection: force-push blocked and CI checks required, if GitHub accepted it (private repos need a paid plan) |
 
 Status key: ⬜ Todo · 🔄 In Progress · ✅ Done
 
