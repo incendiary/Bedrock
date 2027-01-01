@@ -80,13 +80,13 @@ SKIP=no-commit-to-branch pre-commit run --all-files
 
 | # | Status | Description |
 |---|--------|-------------|
-| [#1](../../issues/1) | ✅ Done | Secret scan — gitleaks + TruffleHog + detect-secrets (pre-commit + CI) |
-| [#2](../../issues/2) | ✅ Done | Dependency audit — Dependabot (Actions, monthly) |
-| [#3](../../issues/3) | ⬜ Todo | Code quality pass — dead code, duplication, memory safety |
-| [#4](../../issues/4) | ✅ Done | Tooling — clang-format, pre-commit, CI pipeline (clang-tidy config for local use) |
-| [#5](../../issues/5) | ⬜ Todo | Tests — add unit/integration test coverage (Google Test / Catch2) |
-| [#6](../../issues/6) | ⬜ Todo | Documentation — fill in description + usage above |
-| [#7](../../issues/7) | ⚠️ Check | Branch protection: force-push blocked and CI checks required, if GitHub accepted it (private repos need a paid plan) |
+| #1 | ✅ Done | Secret scan — gitleaks + TruffleHog + detect-secrets (pre-commit + CI) |
+| #2 | ✅ Done | Dependency audit — Dependabot (Actions, monthly) |
+| #3 | ⬜ Todo | Code quality pass — dead code, duplication, memory safety |
+| #4 | ✅ Done | Tooling — clang-format, pre-commit, CI pipeline (clang-tidy config for local use) |
+| #5 | ⬜ Todo | Tests — add unit/integration test coverage (Google Test / Catch2) |
+| #6 | ⬜ Todo | Documentation — fill in description + usage above |
+| #7 | ⚠️ Check | Branch protection: force-push blocked and CI checks required, if GitHub accepted it (private repos need a paid plan) |
 
 Status key: ⬜ Todo · 🔄 In Progress · ✅ Done
 

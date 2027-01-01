@@ -18,7 +18,6 @@ static analysis, Dependabot, and branch protection.
 | `main.tf` | Provider configuration and common tags |
 | `outputs.tf` | Outputs, including the common tag set |
 | `terraform.tfvars.example` | Copy to `terraform.tfvars` (gitignored) and fill in |
-| `modules/` | Reusable modules |
 | `secrets.sh`, `secrets.list` | Read secrets from the environment or the macOS keychain |
 | `ansible.cfg`, `vault-pass.sh` | Give Ansible its vault password the same way |
 

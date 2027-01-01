@@ -11,7 +11,6 @@ language formatters, CI, Dependabot and branch protection.
 - `shared/`: files every new repo gets, whatever the language. Change them here only.
 - `<lang>-template/`: language files, copied over `shared/` into a new repo. Treat both as product, not scaffolding.
 - `.github/workflows/`, `.pre-commit-config.yaml`, `.gitleaks.toml`: Bedrock's own gates.
-- `ROADMAP.md`: ordered work items for agents. `REVIEW.md`: the findings behind them.
 
 ## Rules
 
@@ -21,7 +20,7 @@ language formatters, CI, Dependabot and branch protection.
   absolute paths, no real secrets. Treat everything here as public.
 - For a detect-secrets false positive, end the line with a `pragma: allowlist secret` comment.
 - Pin tool versions explicitly (`pip install ruff==X.Y.Z`, Action SHAs), never floating.
-- One PR per roadmap item. Conventional commit titles (`fix(python): ...`).
+- One PR per concern. Conventional commit titles (`fix(python): ...`).
 - Never rewrite git history or force-push without the owner's explicit instruction.
 - Do not run `new-project.sh` for real: it creates GitHub repos. Test with a stubbed `gh`.
 
@@ -30,8 +29,8 @@ language formatters, CI, Dependabot and branch protection.
 Use a project-local venv (`.venv/`, git-excluded). Do not install anything system-wide.
 
 ```bash
-bash local-ci.sh --list       # which workflow steps are runnable locally (skill: local-ci)
-bash -n new-project.sh && shellcheck new-project.sh
+python scripts/check-conformance.py && npx bats tests/
+shellcheck new-project.sh
 SKIP=no-commit-to-branch pre-commit run --all-files
 ```
 

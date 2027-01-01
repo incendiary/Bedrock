@@ -71,7 +71,7 @@ GitHub refuses branch protection on private repos without a paid plan. The scrip
 
 ## What each generated project gets
 
-Each generated README contains a seven-item roadmap. Bedrock wires up four of those items automatically — the remaining three are handed to you to complete for your specific project.
+Each generated README, except the IaC one, contains a seven-item roadmap. Bedrock wires up four of those items automatically — the remaining three are handed to you to complete for your specific project.
 
 **Configured automatically by `new-project.sh`:**
 
@@ -170,4 +170,4 @@ python scripts/check-conformance.py     # templates agree on hooks, scan jobs, c
 npm install --no-save bats@1.11.0 && npx bats tests/   # new-project.sh against a stubbed gh; secret rules (needs gitleaks)
 ```
 
-CI runs both, and builds every template as a generated project (the `Template (…)` jobs). Work items are in [ROADMAP.md](ROADMAP.md).
+CI runs both, and builds every template as a generated project (the `Template (…)` jobs).

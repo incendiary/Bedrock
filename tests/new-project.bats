@@ -331,3 +331,9 @@ JS
     grep -q "pip install clang-format==$v" cpp-template/.github/workflows/ci.yml
     ! grep -q 'clang-tidy' cpp-template/.github/workflows/ci.yml
 }
+
+@test "docs: no dead issue links or references to files that are not there" {
+    cd "$REPO_ROOT"
+    [ ! -e REVIEW.md ] && [ ! -e ROADMAP.md ]
+    ! git grep -n -e '\.\./\.\./issues' -e 'ROADMAP\.md' -e 'REVIEW\.md' -e 'local-ci\.sh' -e '`modules/`' -- . ':!tests'
+}

@@ -224,31 +224,17 @@ echo ""
 echo "Done. Next steps:"
 echo "  cd $REPO_NAME"
 case "$TEMPLATE_LANG" in
-    python)
-        echo "  python3 -m venv .venv && source .venv/bin/activate"
-        echo "  pip install -e '.[dev]'"
-        ;;
-    csharp)
-        echo "  dotnet restore"
-        ;;
-    cpp)
-        echo "  cmake -B build -DCMAKE_BUILD_TYPE=Release"
-        ;;
-    node-spa)
-        echo "  npm install"
-        echo "  npm run dev"
-        ;;
-    iac)
-        echo "  terraform init && terraform fmt -check -recursive && terraform validate"
-        echo "  brew install checkov   # used by the pre-commit hook"
-        echo "  cp terraform.tfvars.example terraform.tfvars   # then edit; it is gitignored"
-        ;;
+    python)   echo "  python3 -m venv .venv && source .venv/bin/activate && pip install -e '.[dev]'" ;;
+    csharp)   echo "  dotnet build" ;;
+    cpp)      echo "  cmake -B build && cmake --build build" ;;
+    node-spa) echo "  npm install && npm run dev" ;;
+    iac)      echo "  cp terraform.tfvars.example terraform.tfvars   # gitignored; then: terraform init"
+              echo "  brew install checkov   # used by the pre-commit hook" ;;
 esac
 echo ""
 INSTALL_HOOK=n
 if [ -t 0 ]; then
-    echo "  Optional: Install pre-push validation hook?"
-    echo "  This will run checks locally before every push, preventing CI failures."
+    echo "  Optional: a pre-push hook runs the CI checks locally before every push."
     read -p "  Install pre-push validation hook? (y/n) " -n 1 -r INSTALL_HOOK
     echo
 fi
