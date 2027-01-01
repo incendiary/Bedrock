@@ -55,3 +55,23 @@ gate() {
     [ "$status" -eq 0 ]
     [ -e sub/here ]
 }
+
+@test "without PyYAML the push is allowed, with a warning" {
+    workflow '      - run: false'
+    mkdir "$BATS_TEST_TMPDIR/noyaml"
+    echo 'raise ImportError' > "$BATS_TEST_TMPDIR/noyaml/yaml.py"
+    PYTHONPATH="$BATS_TEST_TMPDIR/noyaml" gate
+    [ "$status" -eq 0 ]
+    [[ "$output" == *"PyYAML"*"Push not gated"* ]]
+}
+
+@test "C++: building as the README says, then the gate, passes" {
+    command -v cmake >/dev/null || skip "cmake not installed"
+    cp -R "$REPO_ROOT/cpp-template/." .
+    git add -A
+    cmake -B build -DCMAKE_BUILD_TYPE=Release >/dev/null
+    cmake --build build >/dev/null
+    gate
+    echo "$output"
+    [ "$status" -eq 0 ]
+}

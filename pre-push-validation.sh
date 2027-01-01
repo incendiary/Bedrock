@@ -29,7 +29,8 @@ import re, subprocess, sys
 try:
     import yaml
 except ImportError:
-    sys.exit("PyYAML missing: pip install pyyaml (inside your venv). Push not gated.")
+    print("WARNING: PyYAML missing: pip install pyyaml (inside your venv). Push not gated.")
+    sys.exit(0)
 skip_step = re.compile(r"\bgh |\bsudo |\bapt-get\b")
 # a line that only installs: nothing chained, piped or continued after it
 install = re.compile(r"^\s*((python3? -m )?pip install|npm (ci|install)|dotnet restore)\b[^;&|\\]*$")
