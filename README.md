@@ -15,7 +15,7 @@ You need:
 - [GitHub CLI](https://cli.github.com/) (`gh`), signed in with `gh auth login`
 - [pre-commit](https://pre-commit.com/) (`brew install pre-commit`), for the secret-scanning hooks
 
-The new repo goes under your `gh` account. Set `BEDROCK_GITHUB_USER` to use another account or an organisation.
+The new repo goes under your `gh` account. Set `BEDROCK_GITHUB_USER` to use another account or an organisation. The gitleaks Action needs a licence key for organisation repositories: add it as the `GITLEAKS_LICENSE` secret, or the `Checks` job fails. Dependabot pull requests read only Dependabot secrets, so add the key there too.
 
 ```bash
 # Clone this repo once
@@ -48,15 +48,15 @@ GitHub refuses branch protection on private repos without a paid plan. The scrip
 |------|---------|
 | `CLAUDE.md` | Publication-readiness audit prompt — loads automatically in Claude Code |
 | `.pre-commit-config.yaml` | gitleaks · TruffleHog · detect-secrets · language formatter |
-| `.github/workflows/ci.yml` | Build, test, lint, secret scan on push/PR |
-| `.github/dependabot.yml` | Weekly Dependabot updates for packages + Actions |
+| `.github/workflows/ci.yml` | Secret scans, lint, build and test, on pull requests and weekly |
+| `.github/dependabot.yml` | Monthly grouped Dependabot updates for packages + Actions (major versions ignored) |
 | `.gitleaks.toml` | Gitleaks config: plain-text password rules |
 | `secrets.sh`, `secrets.list` | Read secrets from the environment or the macOS keychain (see [Secrets](#secrets)) |
 | `.gitignore` | Comprehensive ignores for the language |
 | `LICENSE` | PolyForm Noncommercial 1.0.0, without a copyright notice (see [Licence](#licence)) |
 | `pre-push-validation.sh` | Runs the steps in your `ci.yml` locally before you push; `bash pre-push-validation.sh --install-hook` installs it (chains any existing pre-push hook) |
 | `README.md` | Project README with roadmap table |
-| `pyproject.toml` | Python: Ruff and isort config |
+| `pyproject.toml` | Python: Ruff config |
 | `.editorconfig` | C#: Microsoft conventions + naming/compiler warnings |
 | `.clang-format` | C++: Google-based style, 100-char columns |
 | `.clang-tidy` | C++: Core Guidelines + modernize checks |
@@ -71,14 +71,14 @@ GitHub refuses branch protection on private repos without a paid plan. The scrip
 
 ## What each generated project gets
 
-Each generated README contains a seven-item roadmap. Bedrock wires up four of those items automatically — the remaining three are handed to you to complete for your specific project.
+Each generated README, except the IaC one, contains a seven-item roadmap. Bedrock wires up four of those items automatically — the remaining three are handed to you to complete for your specific project.
 
 **Configured automatically by `new-project.sh`:**
 
 | # | Item |
 |---|------|
 | 1 | Secret scan — gitleaks + TruffleHog + detect-secrets (pre-commit + CI) |
-| 2 | Dependency audit — Dependabot (packages + Actions, weekly) |
+| 2 | Dependency audit — Dependabot (packages + Actions, monthly) |
 | 4 | Tooling — language formatter, pre-commit hooks, CI pipeline |
 | 7 | Branch protection: force-push blocked, required CI checks on main (public repos, or a paid GitHub plan) |
 
@@ -111,6 +111,12 @@ After running `new-project.sh`, open the project in Claude Code. The `CLAUDE.md`
 
 ---
 
+## Authorised use
+
+For authorised use only. It comes without warranty, and you are responsible for how you use it.
+
+---
+
 ## Licence
 
 Bedrock is licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE). Commercial use of Bedrock needs a paid licence (see the file). Projects made from these templates with `new-project.sh` are not bound by Bedrock's PolyForm Noncommercial licence.
@@ -128,7 +134,7 @@ A generated project gets the PolyForm Noncommercial terms by default, with no co
 |---------|-------------|
 | v0.1.0  | Initial public release — python and C# templates |
 | v0.2.0  | detect-secrets + gitleaks configs across all templates; C++ template |
-| v0.3.0  | node-spa template (Express + Vue 3 + Vite + SQLite) |
+| v0.3.0  | node-spa template (Express + Vue 3 + Vite) |
 | v1.0.0  | All templates at full parity — tooling, secrets, branch protection |
 | v1.0.1  | Renamed to Bedrock |
 | v1.0.2  | Docs polish |
@@ -164,4 +170,4 @@ python scripts/check-conformance.py     # templates agree on hooks, scan jobs, c
 npm install --no-save bats@1.11.0 && npx bats tests/   # new-project.sh against a stubbed gh; secret rules (needs gitleaks)
 ```
 
-CI runs both, and builds every template as a generated project (the `Template (…)` jobs). Work items are in [ROADMAP.md](ROADMAP.md).
+CI runs both, and builds every template as a generated project (the `Template (…)` jobs).

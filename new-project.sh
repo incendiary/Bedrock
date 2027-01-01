@@ -188,16 +188,13 @@ if ! { command -v pre-commit >/dev/null && pre-commit install; }; then
     echo "         Run 'pre-commit install' in $REPO_NAME (get it with: brew install pre-commit)." >&2
 fi
 
-echo "==> Setting default branch to main"
-gh repo edit "$GITHUB_USER/$REPO_NAME" --default-branch main
-
 echo "==> Enabling branch protection on main"
 case "$TEMPLATE_LANG" in
-    python)   REQUIRED_CHECKS='["Secret Scan","Lint","Test"]' ;;
-    csharp)   REQUIRED_CHECKS='["Secret Scan","Build & Test"]' ;;
-    cpp)      REQUIRED_CHECKS='["Secret Scan","Build & Test"]' ;;
-    node-spa) REQUIRED_CHECKS='["Secret Scan","Lint","Build"]' ;;
-    iac)      REQUIRED_CHECKS='["Secret Scan","Validate"]' ;;
+    python)   REQUIRED_CHECKS='["Checks","Test"]' ;;
+    csharp)   REQUIRED_CHECKS='["Checks","Build & Test"]' ;;
+    cpp)      REQUIRED_CHECKS='["Checks","Build & Test"]' ;;
+    node-spa) REQUIRED_CHECKS='["Checks","Build"]' ;;
+    iac)      REQUIRED_CHECKS='["Checks"]' ;;
 esac
 
 if ! gh api "repos/$GITHUB_USER/$REPO_NAME/branches/main/protection" \
@@ -224,31 +221,17 @@ echo ""
 echo "Done. Next steps:"
 echo "  cd $REPO_NAME"
 case "$TEMPLATE_LANG" in
-    python)
-        echo "  python3 -m venv .venv && source .venv/bin/activate"
-        echo "  pip install -e '.[dev]'"
-        ;;
-    csharp)
-        echo "  dotnet restore"
-        ;;
-    cpp)
-        echo "  cmake -B build -DCMAKE_BUILD_TYPE=Release"
-        ;;
-    node-spa)
-        echo "  npm install"
-        echo "  npm run dev"
-        ;;
-    iac)
-        echo "  terraform init && terraform fmt -check -recursive && terraform validate"
-        echo "  brew install checkov   # used by the pre-commit hook"
-        echo "  cp terraform.tfvars.example terraform.tfvars   # then edit; it is gitignored"
-        ;;
+    python)   echo "  python3 -m venv .venv && source .venv/bin/activate && pip install -e '.[dev]'" ;;
+    csharp)   echo "  dotnet build" ;;
+    cpp)      echo "  cmake -B build && cmake --build build" ;;
+    node-spa) echo "  npm install && npm run dev" ;;
+    iac)      echo "  cp terraform.tfvars.example terraform.tfvars   # gitignored; then: terraform init"
+              echo "  brew install checkov   # used by the pre-commit hook" ;;
 esac
 echo ""
 INSTALL_HOOK=n
 if [ -t 0 ]; then
-    echo "  Optional: Install pre-push validation hook?"
-    echo "  This will run checks locally before every push, preventing CI failures."
+    echo "  Optional: a pre-push hook runs the CI checks locally before every push."
     read -p "  Install pre-push validation hook? (y/n) " -n 1 -r INSTALL_HOOK
     echo
 fi

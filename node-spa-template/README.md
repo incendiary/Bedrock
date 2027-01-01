@@ -99,7 +99,13 @@ Status key: ⬜ Todo · 🔄 In Progress · ✅ Done
 
 | Version | Description |
 |---------|-------------|
-| v1.0.0  | Public release — all roadmap items complete |
+| v0.1.0  | Initial scaffold |
+
+---
+
+## Authorised use
+
+For authorised use only. It comes without warranty, and you are responsible for how you use it.
 
 ---
 

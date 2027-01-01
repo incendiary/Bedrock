@@ -18,7 +18,6 @@ static analysis, Dependabot, and branch protection.
 | `main.tf` | Provider configuration and common tags |
 | `outputs.tf` | Outputs, including the common tag set |
 | `terraform.tfvars.example` | Copy to `terraform.tfvars` (gitignored) and fill in |
-| `modules/` | Reusable modules |
 | `secrets.sh`, `secrets.list` | Read secrets from the environment or the macOS keychain |
 | `ansible.cfg`, `vault-pass.sh` | Give Ansible its vault password the same way |
 
@@ -35,6 +34,7 @@ terraform validate
 Copy `terraform.tfvars.example` to `terraform.tfvars` and set the required
 variables. `terraform.tfvars`, state files, `.terraform/`, and AMI identifiers
 are gitignored and must never be committed.
+Commit `.terraform.lock.hcl`: it fixes the provider versions and checksums.
 
 ## Secrets
 
@@ -79,6 +79,12 @@ SKIP=no-commit-to-branch pre-commit run --all-files
 Checkov runs in advisory mode: it reports findings but does not fail the build,
 because infrastructure built from this template may host deliberately vulnerable
 services by design.
+
+## Authorised use
+
+For authorised use only. It comes without warranty, and you are responsible for how you use it.
+
+---
 
 ## License
 

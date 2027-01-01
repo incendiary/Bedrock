@@ -80,13 +80,13 @@ SKIP=no-commit-to-branch pre-commit run --all-files
 
 | # | Status | Description |
 |---|--------|-------------|
-| [#1](../../issues/1) | ✅ Done | Secret scan — gitleaks + TruffleHog + detect-secrets (pre-commit + CI) |
-| [#2](../../issues/2) | ✅ Done | Dependency audit — Dependabot (Actions, weekly) |
-| [#3](../../issues/3) | ⬜ Todo | Code quality pass — dead code, duplication, memory safety |
-| [#4](../../issues/4) | ✅ Done | Tooling — clang-format, clang-tidy, pre-commit, CI pipeline |
-| [#5](../../issues/5) | ⬜ Todo | Tests — add unit/integration test coverage (Google Test / Catch2) |
-| [#6](../../issues/6) | ⬜ Todo | Documentation — fill in description + usage above |
-| [#7](../../issues/7) | ⚠️ Check | Branch protection: force-push blocked and CI checks required, if GitHub accepted it (private repos need a paid plan) |
+| #1 | ✅ Done | Secret scan — gitleaks + TruffleHog + detect-secrets (pre-commit + CI) |
+| #2 | ✅ Done | Dependency audit — Dependabot (Actions, monthly) |
+| #3 | ⬜ Todo | Code quality pass — dead code, duplication, memory safety |
+| #4 | ✅ Done | Tooling — clang-format, pre-commit, CI pipeline (clang-tidy config for local use) |
+| #5 | ⬜ Todo | Tests — add unit/integration test coverage (Google Test / Catch2) |
+| #6 | ⬜ Todo | Documentation — fill in description + usage above |
+| #7 | ⚠️ Check | Branch protection: force-push blocked and CI checks required, if GitHub accepted it (private repos need a paid plan) |
 
 Status key: ⬜ Todo · 🔄 In Progress · ✅ Done
 
@@ -96,7 +96,13 @@ Status key: ⬜ Todo · 🔄 In Progress · ✅ Done
 
 | Version | Description |
 |---------|-------------|
-| v1.0.0  | Public release — all roadmap items complete |
+| v0.1.0  | Initial scaffold |
+
+---
+
+## Authorised use
+
+For authorised use only. It comes without warranty, and you are responsible for how you use it.
 
 ---
 

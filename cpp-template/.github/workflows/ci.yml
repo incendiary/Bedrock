@@ -1,10 +1,11 @@
 name: CI
 
+# Runs on pull requests, and weekly so that new advisories and direct pushes to main get scanned.
 on:
-  push:
-    branches: [main]
   pull_request:
     branches: [main]
+  schedule:
+    - cron: "23 5 * * 1"
 
 # The gitleaks action reads PR commits via the API, which needs these grants on
 # private repositories. Without them the default token returns HTTP 403.
@@ -13,38 +14,8 @@ permissions:
   pull-requests: read
 
 jobs:
-  build-and-test:
-    name: Build & Test
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-
-      - name: Install dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y cmake clang clang-format clang-tidy
-
-      - name: Configure
-        run: cmake -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DBUILD_TESTS=ON
-
-      - name: Format check
-        run: |
-          find src -name "*.cpp" -o -name "*.h" | \
-            xargs clang-format --dry-run --Werror
-
-      - name: Build
-        run: cmake --build build
-
-      - name: Test
-        run: ctest --test-dir build --output-on-failure --no-tests=error
-
-      - name: detect-secrets
-        run: |  # pragma: allowlist secret
-          pip install detect-secrets==1.5.0
-          git ls-files -z | xargs -0 detect-secrets-hook
-
-  secret-scan:
-    name: Secret Scan
+  checks:
+    name: Checks
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -55,9 +26,39 @@ jobs:
       - uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}  # organisation repos only
+          GITLEAKS_VERSION: "8.27.2"
 
       # Verified credential detection — confirms live secrets via provider APIs
       - name: TruffleHog OSS
         uses: trufflesecurity/trufflehog@17456f8c7d042d8c82c9a8ca9e937231f9f42e26 # v3.95.2
         with:
           extra_args: --results=verified,unknown
+
+      - name: detect-secrets
+        run: |  # pragma: allowlist secret
+          pip install detect-secrets==1.5.0
+          git ls-files -z | xargs -0 detect-secrets-hook
+
+      - name: Install clang-format
+        run: pip install clang-format==19.1.7  # the same version as the pre-commit hook
+
+      - name: Format check
+        run: |
+          find src -name "*.cpp" -o -name "*.h" | \
+            xargs clang-format --dry-run --Werror
+
+  build-and-test:
+    name: Build & Test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Configure
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DBUILD_TESTS=ON
+
+      - name: Build
+        run: cmake --build build
+
+      - name: Test
+        run: ctest --test-dir build --output-on-failure --no-tests=error

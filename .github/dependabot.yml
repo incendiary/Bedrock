@@ -1,0 +1,20 @@
+# One grouped pull request a month. Security updates still arrive as soon as they are published.
+version: 2
+multi-ecosystem-groups:
+  monthly:
+    schedule:
+      interval: "monthly"
+updates:
+  - package-ecosystem: "github-actions"
+    directories:
+      - "/"
+      - "/python-template/.github/workflows"
+      - "/csharp-template/.github/workflows"
+      - "/cpp-template/.github/workflows"
+      - "/node-spa-template/.github/workflows"
+      - "/iac-template/.github/workflows"
+    patterns: ["*"]
+    multi-ecosystem-group: "monthly"
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
