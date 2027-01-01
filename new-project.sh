@@ -99,6 +99,13 @@ substitute_placeholders() {
         done
 }
 
+case "$(pwd -P)/" in
+    "$(cd "$SCRIPT_DIR" && pwd -P)/"*)
+        echo "Run this from outside the Bedrock folder, where the new project should go" >&2
+        exit 1
+        ;;
+esac
+
 # Check before creating anything on GitHub, so a failure leaves no empty repo behind
 if [[ -e "$REPO_NAME" ]]; then
     echo "$(pwd)/$REPO_NAME already exists: nothing was created" >&2

@@ -234,3 +234,13 @@ check_lang() {
     [ "$(git -C demo-proj branch --show-current)" = main ]
     git -C "$GH_STUB_ORIGIN" rev-parse --verify main
 }
+
+@test "running inside the Bedrock checkout is refused" {
+    mkdir bed
+    cp -R "$REPO_ROOT/new-project.sh" "$REPO_ROOT/shared" "$REPO_ROOT/python-template" bed/
+    cd bed
+    run bash ./new-project.sh python demo-proj <<< "n"
+    [ "$status" -eq 1 ]
+    [[ "$output" == *"outside the Bedrock folder"* ]]
+    ! grep -q "^repo create" "$GH_STUB_LOG"
+}

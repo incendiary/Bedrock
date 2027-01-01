@@ -18,21 +18,21 @@ The new repo goes under your `gh` account. Set `BEDROCK_GITHUB_USER` to use anot
 
 ```bash
 # Clone this repo once
-git clone git@github.com:incendiary/Bedrock.git
-cd Bedrock
+git clone git@github.com:incendiary/Bedrock.git ~/Bedrock
 
-# Spin up a new project
-./new-project.sh <language> <repo-name>
+# Spin up a new project, from the folder it should go in (not inside Bedrock)
+cd ~/projects
+~/Bedrock/new-project.sh <language> <repo-name>
 ```
 
 ### Examples
 
 ```bash
-./new-project.sh python    my-python-tool
-./new-project.sh csharp    SharpLoader
-./new-project.sh cpp       exploit-helper
-./new-project.sh node-spa  HopStock --public
-./new-project.sh iac       my-terraform-range
+~/Bedrock/new-project.sh python    my-python-tool
+~/Bedrock/new-project.sh csharp    SharpLoader
+~/Bedrock/new-project.sh cpp       exploit-helper
+~/Bedrock/new-project.sh node-spa  HopStock --public
+~/Bedrock/new-project.sh iac       my-terraform-range
 ```
 
 The script creates a private GitHub repo under your account, seeds it from the right template, and pushes the initial commit. It then prints the exact next steps for that language.
