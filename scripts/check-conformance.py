@@ -12,7 +12,9 @@ from pathlib import Path
 
 import yaml
 
-ROOT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent
+ROOT = (
+    Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent
+)
 TEMPLATES = {
     "python": "python-template",
     "csharp": "csharp-template",
@@ -50,7 +52,9 @@ def all_equal(label, values):
 
 
 def check_identical_files(label, paths):
-    contents = {str(p.relative_to(ROOT)): p.read_bytes() if p.exists() else None for p in paths}
+    contents = {
+        str(p.relative_to(ROOT)): p.read_bytes() if p.exists() else None for p in paths
+    }
     for name, data in contents.items():
         if data is None:
             fail(f"{label}: {name} missing")
@@ -71,12 +75,16 @@ for name in (".gitleaks.toml", "secrets.sh", "pre-push-validation.sh", "LICENSE"
             fail(f"{d}/{name}: belongs in shared/")
 # The root config has extra rules of its own, but must carry every shared rule.
 root_rules, shared_rules = (
-    tomllib.loads((ROOT / d / ".gitleaks.toml").read_text()).get("rules", []) for d in (".", "shared")
+    tomllib.loads((ROOT / d / ".gitleaks.toml").read_text()).get("rules", [])
+    for d in (".", "shared")
 )
 for rule in shared_rules:
     if rule not in root_rules:
         fail(f".gitleaks.toml: root lacks shared rule '{rule['id']}'")
-check_identical_files("pre-push-validation.sh", [ROOT / "pre-push-validation.sh", ROOT / "shared" / "pre-push-validation.sh"])
+check_identical_files(
+    "pre-push-validation.sh",
+    [ROOT / "pre-push-validation.sh", ROOT / "shared" / "pre-push-validation.sh"],
+)
 
 # LICENSE: generated projects carry no notice of ours; the root is the same terms under Bedrock's own notice
 root_licence, shared_licence = ROOT / "LICENSE", ROOT / "shared" / "LICENSE"
@@ -84,7 +92,7 @@ if not root_licence.exists():
     fail("LICENSE: root LICENSE missing")
 elif shared_licence.exists():
     shared_text, root_text = shared_licence.read_text(), root_licence.read_text()
-    terms = shared_text[shared_text.find("<https://polyformproject.org"):]
+    terms = shared_text[shared_text.find("<https://polyformproject.org") :]
     if "Copyright 2026" in shared_text:
         fail("shared/LICENSE: must not carry a copyright notice")
     if not root_text.endswith(terms):
@@ -122,7 +130,9 @@ for lang, d in [("root", ".")] + list(TEMPLATES.items()):
     wf = load_yaml(ROOT / d / ".github/workflows/ci.yml") or {}
     triggers = set(wf.get(True) or {})  # YAML reads the key 'on' as True
     if triggers != {"pull_request", "schedule"}:
-        fail(f"{label}: triggers must be pull_request and schedule, not {sorted(triggers)}")
+        fail(
+            f"{label}: triggers must be pull_request and schedule, not {sorted(triggers)}"
+        )
     jobs = wf.get("jobs", {})
     jobs_by_lang[lang] = {j.get("name") for j in jobs.values()}
     checks = [j for j in jobs.values() if j.get("name") == "Checks"]
@@ -153,8 +163,10 @@ for m in re.finditer(r"^\s*([\w-]+)\)\s+REQUIRED_CHECKS='(\[.*?\])'", script, re
     checked.add(lang)
     for c in checks:
         if c not in jobs_by_lang[lang]:
-            fail(f"new-project.sh: {lang} required check '{c}' is not a job name in "
-                 f"{TEMPLATES[lang]}/ci.yml (jobs: {sorted(n for n in jobs_by_lang[lang] if n)})")
+            fail(
+                f"new-project.sh: {lang} required check '{c}' is not a job name in "
+                f"{TEMPLATES[lang]}/ci.yml (jobs: {sorted(n for n in jobs_by_lang[lang] if n)})"
+            )
 
 for lang in sorted(set(TEMPLATES) - checked):
     fail(f"new-project.sh: no required checks found for {lang}")
