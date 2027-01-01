@@ -26,9 +26,16 @@ usage() {
 
 TEMPLATE_LANG="$1"
 REPO_NAME="$2"
+shift 2
 VISIBILITY="--private"
-
-[[ "${3:-}" == "--public" ]] && VISIBILITY="--public"
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        --public)  VISIBILITY="--public" ;;
+        --private) VISIBILITY="--private" ;;
+        *)         echo "Unknown option: $1" >&2; usage ;;
+    esac
+    shift
+done
 
 if [[ ! "$REPO_NAME" =~ ^[A-Za-z0-9._-]+$ ]]; then
     echo "Invalid repo-name: '$REPO_NAME' (allowed: letters, digits, '.', '_', '-')" >&2

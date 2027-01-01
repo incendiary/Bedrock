@@ -175,3 +175,10 @@ check_lang() {
     echo "$output"
     [ -z "$output" ]
 }
+
+@test "an unknown option stops before any repo is created" {
+    run_np python demo-proj --pubic
+    [ "$status" -eq 1 ]
+    [[ "$output" == *"Unknown option: --pubic"* ]]
+    [ ! -s "$GH_STUB_LOG" ]
+}
