@@ -1,4 +1,4 @@
-from src.main import main
+from PACKAGE_NAME.main import main
 
 
 def test_main_prints_greeting(capsys):

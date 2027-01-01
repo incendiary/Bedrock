@@ -263,3 +263,13 @@ JS
     HOST=0.0.0.0 run node demo-proj/server/src/index.js
     [[ "$output" == *"host=0.0.0.0"* ]]
 }
+
+@test "python: the code lives in a package named after the project" {
+    run_np python 2nd-Demo.tool
+    [ "$status" -eq 0 ]
+    [ -f 2nd-Demo.tool/src/_2nd_demo_tool/main.py ]
+    [ ! -e 2nd-Demo.tool/src/main.py ]
+    [ ! -e 2nd-Demo.tool/src/__init__.py ]
+    ! git -C 2nd-Demo.tool grep -n -e PACKAGE_NAME -e 'src\.main'
+    grep -q '^from _2nd_demo_tool.main import main' 2nd-Demo.tool/tests/test_main.py
+}

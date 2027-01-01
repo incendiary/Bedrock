@@ -81,16 +81,23 @@ sed_i() {
     fi
 }
 
-# Replace PROJECT_NAME, REPO_NAME and GITHUB_USER tokens in all text files under cwd
+# Replace PROJECT_NAME, REPO_NAME, PACKAGE_NAME and GITHUB_USER tokens in all text files under cwd
 substitute_placeholders() {
-    local name="$1"
+    local name="$1" package
+    # the name as a Python import: lower case, no '-' or '.', not starting with a digit
+    package="$(printf %s "$name" | tr 'A-Z.-' 'a-z__')"
+    [[ "$package" == [0-9]* ]] && package="_$package"
     # grep -I skips binary files
     find . -type f ! -path './.git/*' \
         | while read -r file; do
-            if grep -qI "PROJECT_NAME\|REPO_NAME\|GITHUB_USER" "$file" 2>/dev/null; then
-                sed_i "s/PROJECT_NAME/$name/g; s/REPO_NAME/$name/g; s/GITHUB_USER/$GITHUB_USER/g" "$file"
+            if grep -qI "PROJECT_NAME\|REPO_NAME\|PACKAGE_NAME\|GITHUB_USER" "$file" 2>/dev/null; then
+                sed_i "s/PROJECT_NAME/$name/g; s/REPO_NAME/$name/g; s/PACKAGE_NAME/$package/g; s/GITHUB_USER/$GITHUB_USER/g" "$file"
             fi
         done
+
+    if [[ -d src/PACKAGE_NAME ]]; then
+        mv src/PACKAGE_NAME "src/$package"
+    fi
 
     # Rename any files whose name contains PROJECT_NAME (e.g. .csproj, .sln)
     find . -name "*PROJECT_NAME*" ! -path './.git/*' \

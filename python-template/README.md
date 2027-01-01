@@ -33,7 +33,7 @@ pre-commit install
 
 ```bash
 # TODO: add usage examples
-python -m src.main --help
+python -m PACKAGE_NAME.main --help
 ```
 
 ---
@@ -44,7 +44,7 @@ Values never go in the repo. List each name in `secrets.list`, then:
 
 ```bash
 ./secrets.sh set API_TOKEN      # stores it in the macOS login keychain
-./secrets.sh run python -m src.main   # runs with every listed name in the environment
+./secrets.sh run python -m PACKAGE_NAME.main   # runs with every listed name in the environment
 ```
 
 The environment wins over the keychain. On Linux, export the variables. In CI, run
