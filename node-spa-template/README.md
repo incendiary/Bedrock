@@ -16,7 +16,7 @@ TODO: Add a one-line description of this project.
 ## Setup
 
 ```bash
-git clone git@github.com:incendiary/REPO_NAME.git
+git clone git@github.com:GITHUB_USER/REPO_NAME.git
 cd REPO_NAME
 npm install
 pre-commit install

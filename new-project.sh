@@ -2,7 +2,6 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-GITHUB_USER="${BEDROCK_GITHUB_USER:-incendiary}"
 
 usage() {
     echo "Usage: $0 <language> <repo-name> [--public]"
@@ -10,6 +9,9 @@ usage() {
     echo "  language   python | csharp | cpp | node-spa | iac"
     echo "  repo-name  name for the new GitHub repository"
     echo "  --public   create as public repo (default: private)"
+    echo ""
+    echo "Needs: git, gh (signed in with 'gh auth login') and pre-commit."
+    echo "BEDROCK_GITHUB_USER sets the account or organisation (default: your gh login)."
     echo ""
     echo "Examples:"
     echo "  $0 python my-new-tool"
@@ -42,6 +44,13 @@ case "$TEMPLATE_LANG" in
     *)        echo "Unknown language: $TEMPLATE_LANG"; usage ;;
 esac
 
+# The new repo goes under the signed-in gh account unless BEDROCK_GITHUB_USER says otherwise
+GITHUB_USER="${BEDROCK_GITHUB_USER:-$(gh api user -q .login)}"
+if [[ ! "$GITHUB_USER" =~ ^[A-Za-z0-9-]+$ ]]; then
+    echo "Could not work out your GitHub user name: run 'gh auth login', or set BEDROCK_GITHUB_USER" >&2
+    exit 1
+fi
+
 # Cross-platform in-place sed (BSD on macOS, GNU on Linux)
 sed_i() {
     if [[ "$(uname)" == "Darwin" ]]; then
@@ -51,14 +60,14 @@ sed_i() {
     fi
 }
 
-# Replace PROJECT_NAME and REPO_NAME tokens in all text files under cwd
+# Replace PROJECT_NAME, REPO_NAME and GITHUB_USER tokens in all text files under cwd
 substitute_placeholders() {
     local name="$1"
     # grep -I skips binary files
     find . -type f ! -path './.git/*' \
         | while read -r file; do
-            if grep -qI "PROJECT_NAME\|REPO_NAME" "$file" 2>/dev/null; then
-                sed_i "s/PROJECT_NAME/$name/g; s/REPO_NAME/$name/g" "$file"
+            if grep -qI "PROJECT_NAME\|REPO_NAME\|GITHUB_USER" "$file" 2>/dev/null; then
+                sed_i "s/PROJECT_NAME/$name/g; s/REPO_NAME/$name/g; s/GITHUB_USER/$GITHUB_USER/g" "$file"
             fi
         done
 

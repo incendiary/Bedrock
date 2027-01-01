@@ -8,7 +8,7 @@
 
 ```bash
 # Clone and enter
-git clone git@github.com:incendiary/PROJECT_NAME.git
+git clone git@github.com:GITHUB_USER/PROJECT_NAME.git
 cd PROJECT_NAME
 
 # Install pre-commit hooks

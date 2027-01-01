@@ -107,3 +107,15 @@ check_lang() {
     [[ "$output" == *"WARNING: branch protection is NOT enabled"* ]]
     [[ "$output" == *"Then drop your code into src/"* ]]
 }
+
+@test "another user's project names them, not the template author" {
+    for lang in python csharp cpp node-spa iac; do
+        rm -rf demo-proj "$GH_STUB_ORIGIN"
+        git init -q --bare -b main "$GH_STUB_ORIGIN"
+        GH_STUB_USER=someone run_np "$lang" demo-proj
+        [ "$status" -eq 0 ]
+        grep -q "^repo create someone/demo-proj" "$GH_STUB_LOG"
+        ! grep -q "GITHUB_USER" demo-proj/README.md
+        ! grep -q "incendiary" demo-proj/README.md
+    done
+}

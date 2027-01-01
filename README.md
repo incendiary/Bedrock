@@ -8,6 +8,14 @@ Most project templates give you a file layout. Bedrock gives you a security post
 
 ## Quickstart
 
+You need:
+
+- `bash` and `git`
+- [GitHub CLI](https://cli.github.com/) (`gh`), signed in with `gh auth login`
+- [pre-commit](https://pre-commit.com/) (`brew install pre-commit`), for the secret-scanning hooks
+
+The new repo goes under your `gh` account. Set `BEDROCK_GITHUB_USER` to use another account or an organisation.
+
 ```bash
 # Clone this repo once
 git clone git@github.com:incendiary/Bedrock.git
